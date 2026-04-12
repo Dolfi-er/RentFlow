@@ -25,6 +25,7 @@ namespace FacilityService.Migrations
             modelBuilder.Entity("FacilityService.Models.Entities.AddressEntity", b =>
                 {
                     b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<int>("Apartment")
@@ -95,7 +96,6 @@ namespace FacilityService.Migrations
             modelBuilder.Entity("FacilityService.Models.Entities.FacilityEntity", b =>
                 {
                     b.Property<Guid>("Id")
-                        .ValueGeneratedOnAdd()
                         .HasColumnType("uuid");
 
                     b.Property<string>("Description")
@@ -111,6 +111,9 @@ namespace FacilityService.Migrations
 
                     b.Property<int>("Price")
                         .HasColumnType("integer");
+
+                    b.Property<Guid?>("RenterId")
+                        .HasColumnType("uuid");
 
                     b.Property<Guid>("TypeId")
                         .HasColumnType("uuid");
@@ -186,17 +189,6 @@ namespace FacilityService.Migrations
                     b.ToTable("Types");
                 });
 
-            modelBuilder.Entity("FacilityService.Models.Entities.AddressEntity", b =>
-                {
-                    b.HasOne("FacilityService.Models.Entities.FacilityEntity", "Facility")
-                        .WithOne("Address")
-                        .HasForeignKey("FacilityService.Models.Entities.AddressEntity", "Id")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
-
-                    b.Navigation("Facility");
-                });
-
             modelBuilder.Entity("FacilityService.Models.Entities.ApplicationEntity", b =>
                 {
                     b.HasOne("FacilityService.Models.Entities.FacilityEntity", "Facility")
@@ -210,11 +202,19 @@ namespace FacilityService.Migrations
 
             modelBuilder.Entity("FacilityService.Models.Entities.FacilityEntity", b =>
                 {
+                    b.HasOne("FacilityService.Models.Entities.AddressEntity", "Address")
+                        .WithOne("Facility")
+                        .HasForeignKey("FacilityService.Models.Entities.FacilityEntity", "Id")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.HasOne("FacilityService.Models.Entities.TypeEntity", "Type")
                         .WithMany("Facilities")
                         .HasForeignKey("TypeId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Address");
 
                     b.Navigation("Type");
                 });
@@ -246,6 +246,11 @@ namespace FacilityService.Migrations
                     b.Navigation("Status");
                 });
 
+            modelBuilder.Entity("FacilityService.Models.Entities.AddressEntity", b =>
+                {
+                    b.Navigation("Facility");
+                });
+
             modelBuilder.Entity("FacilityService.Models.Entities.CategoryEntity", b =>
                 {
                     b.Navigation("RequestEntities");
@@ -253,8 +258,6 @@ namespace FacilityService.Migrations
 
             modelBuilder.Entity("FacilityService.Models.Entities.FacilityEntity", b =>
                 {
-                    b.Navigation("Address");
-
                     b.Navigation("Applications");
 
                     b.Navigation("Requests");
