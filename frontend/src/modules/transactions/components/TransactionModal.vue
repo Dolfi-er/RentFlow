@@ -7,7 +7,7 @@
 
   const transactionForm = ref<TTransactionForm>({})
 
-  const emit = defineEmits(['close'])
+  const emit = defineEmits(['close', 'add'])
   const close = () => {
     emit('close')
     transactionForm.value = {}
@@ -20,6 +20,7 @@
       emit('close')
 
       transactionForm.value = {}
+      emit('add')
     } catch (err) {
       console.log(err)
     }
@@ -63,6 +64,13 @@
             class="text-[16px] p-3 bg-[#F5F5F5] rounded-[20px]"
             required
           />
+        </div>
+        <div class="flex flex-col gap-3">
+          <label for="date" class="text-[20px]">Тип</label>
+          <select class="text-[16px] p-3 bg-[#F5F5F5] rounded-[20px]" required>
+            <option value="">Разовый</option>
+            <option value="">Ежемесячный</option>
+          </select>
         </div>
 
         <div class="flex justify-between text-white mt-8">

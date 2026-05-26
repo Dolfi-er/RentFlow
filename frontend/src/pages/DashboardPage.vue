@@ -5,7 +5,7 @@
 
 <template>
   <div class="flex-1">
-    <HeadText title="Здраствуйте!" subtitle="Добро пожаловать в RentFlow!" />
+    <HeadText title="Здраствуйте!" subtitle="Добро пожаловать в Ключник!" />
     <TheDashboard />
   </div>
 </template>

@@ -1,40 +1,37 @@
-import { http, HttpResponse } from 'msw'
+import { delay, http, HttpResponse } from 'msw'
 
 const API_URL = 'http://localhost:5054'
 
+let callCount = 0
 export const handlers = [
-  http.post(`${API_URL}/facilities`, () => {
+  http.post(`${API_URL}/facilities`, async () => {
+    await delay()
     return HttpResponse.json({
       id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
     })
   }),
 
   http.get(`${API_URL}/facilities`, () => {
+    // callCount++
+    // if (callCount % 2 === 1) {
+    //   return HttpResponse.json([])
+    // }
+
     return HttpResponse.json([
       {
         id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
-        imageUrl:
-          'https://img.freepik.com/premium-photo/modern-minimalistic-interior-design-light-bright-monochrome-room-with-black-white-furniture-clean-white-walls-huge-windows_267786-4897.jpg?semt=ais_hybrid',
-        address: 'г. Москва, ул. Ленина, д. 10, кв. 14',
-        price: 80000,
-        status: 'Сдаётся',
+        imageUrl: 'https://img.dmclk.ru/vitrina/owner/15/b1/15b10d3a182b49bb8ccb1d961988b63e.jpg',
+        address: 'г. Москва, улица Кравченко, 11',
+        price: 90000,
+        status: 'Не сдаётся',
         description:
-          'Сдается светлая и абсолютно чистая студия (или 1-комнатная) в современном жилом комплексе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт (или свежий косметический) с использованием экологичных материалов:',
-      },
-      {
-        id: '377a08ba-193a-465e-9a0c-8158957f70c9',
-        imageUrl:
-          'https://img.freepik.com/premium-photo/photo-room-modern-style-light-color_321831-4341.jpg?semt=ais_hybrid&w=740&q=80',
-        address: 'г. Москва, ул. Пушкина, д. 12, кв. 123',
-        price: 45000,
-        status: 'Сдаётся',
-        description:
-          'Сдается светлая и абсолютно чистая студия (или 1-комнатная) в современном жилом комплексе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт (или свежий косметический) с использованием экологичных материалов:',
+          'Сдается светлая 2 комнатная квартира в хорошем районе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт 3-летней давности.',
       },
     ])
   }),
 
-  http.post(`${API_URL}/users/auth/login`, () => {
+  http.post(`${API_URL}/users/auth/login`, async () => {
+    await delay()
     return HttpResponse.json(
       {
         value: {
@@ -47,7 +44,8 @@ export const handlers = [
     )
   }),
 
-  http.post(`${API_URL}/users/auth/registr`, () => {
+  http.post(`${API_URL}/users/auth/registr`, async () => {
+    await delay()
     return HttpResponse.json(
       {},
       {
@@ -71,23 +69,19 @@ export const handlers = [
     })
   }),
 
-  http.get<{ id: string }>(`${API_URL}/facilities/:id`, () => {
+  http.get<{ id: string }>(`${API_URL}/facilities/:id`, async () => {
+    await delay()
     return HttpResponse.json({
-      address: 'Ленина 1, кв 14',
-      price: 80000,
-      phone: '+7-999-000-00-00',
+      address: 'г. Москва, улица Кравченко, 11',
+      price: 90000,
+      roomCount: 2,
+      phone: '+7-923-456-78-90',
       status: 'Сдаётся',
       description:
-        'Сдается светлая и абсолютно чистая студия (или 1-комнатная) в современном жилом комплексе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт (или свежий косметический) с использованием экологичных материалов',
+        'Сдается светлая 2 комнатная квартира в хорошем районе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт 3-летней давности.',
       images: [
-        'https://img.freepik.com/premium-photo/photo-room-modern-style-light-color_321831-4341.jpg?semt=ais_hybrid&w=740&q=80',
-        'https://img.freepik.com/premium-photo/modern-minimalistic-interior-design-light-bright-monochrome-room-with-black-white-furniture-clean-white-walls-huge-windows_267786-4897.jpg?semt=ais_hybrid',
-        'https://img.freepik.com/premium-photo/photo-room-modern-style-light-color_321831-4341.jpg?semt=ais_hybrid&w=740&q=80',
-        'https://img.freepik.com/premium-photo/modern-minimalistic-interior-design-light-bright-monochrome-room-with-black-white-furniture-clean-white-walls-huge-windows_267786-4897.jpg?semt=ais_hybrid',
-        'https://img.freepik.com/premium-photo/photo-room-modern-style-light-color_321831-4341.jpg?semt=ais_hybrid&w=740&q=80',
-        'https://img.freepik.com/premium-photo/modern-minimalistic-interior-design-light-bright-monochrome-room-with-black-white-furniture-clean-white-walls-huge-windows_267786-4897.jpg?semt=ais_hybrid',
-        'https://img.freepik.com/premium-photo/photo-room-modern-style-light-color_321831-4341.jpg?semt=ais_hybrid&w=740&q=80',
-        'https://img.freepik.com/premium-photo/modern-minimalistic-interior-design-light-bright-monochrome-room-with-black-white-furniture-clean-white-walls-huge-windows_267786-4897.jpg?semt=ais_hybrid',
+        'https://i.pinimg.com/originals/20/80/d1/2080d1e51070c3cb12e85afee0d681db.webp?nii=t',
+        'https://img.dmclk.ru/vitrina/owner/15/b1/15b10d3a182b49bb8ccb1d961988b63e.jpg',
       ],
     })
   }),
@@ -96,53 +90,86 @@ export const handlers = [
     return HttpResponse.json([
       {
         id: '721f7090-461e-43a4-a60f-f1219860605b',
-        user: 'Иванов Иван',
+        user: 'Крылова Елизавета',
         messages: [
           {
             id: '721f7090-461e-43a4-a60f-f1219860605b',
+            datetime: '2026-04-04T16:15',
+            message: 'Договорились, спасибо!',
+            sender: true,
+          },
+          {
+            id: '721f7090-461e-43a4-a60f-f1219860605b',
+            datetime: '2026-04-04T16:12',
+            message: 'Подойдёт. Тогда давайте на 18:30.',
+            sender: false,
+          },
+          {
+            id: '721f7090-461e-43a4-a60f-f1219860605b',
+            datetime: '2026-04-04T16:05',
+            message: 'Например, завтра вечером после 18:00 подойдёт?',
+            sender: true,
+          },
+          {
+            id: '721f7090-461e-43a4-a60f-f1219860605b',
             datetime: '2026-04-04T16:00',
-            message:
-              'Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus recusandae a amet autem culpa atque repellendus magni maiores unde, excepturi provident obcaecati, cupiditate nonimpedit laudantium quaerat! Sit, fugit modi.',
+            message: 'Да, конечно. Когда вам удобно?',
             sender: false,
           },
           {
             id: '721f7090-461e-23a4-a60f-f1219860605b',
             datetime: '2026-04-04T15:53',
-            message:
-              'Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus recusandae a amet autem culpa atque repellendus magni maiores unde, excepturi provident obcaecati, cupiditate nonimpedit laudantium quaerat! Sit, fugit modi.',
-            sender: false,
-          },
-          {
-            id: '721f7090-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-04T15:50',
-            message:
-              'Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus recusandae a amet autem culpa atque repellendus magni maiores unde, excepturi provident obcaecati, cupiditate nonimpedit laudantium quaerat! Sit, fugit modi.',
+            message: 'Хорошо. Можно ли посмотреть квартиру в ближайшие дни?',
             sender: true,
           },
           {
+            id: '721f7090-461e-43b4-a60f-f1219860605b',
+            datetime: '2026-04-04T11:50',
+            message: 'Добрый день. Да, объявление актуально',
+            sender: false,
+          },
+          {
             id: '731f7090-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-04T15:12',
-            message:
-              'Lorem ipsum dolor sit amet consectetur adipisicing elit. Doloribus recusandae a amet autem culpa atque repellendus magni maiores unde, excepturi provident obcaecati, cupiditate nonimpedit laudantium quaerat! Sit, fugit modi.',
+            datetime: '2026-04-04T10:02',
+            message: 'Здравствуйте! Подскажите, квартира ещё сдаётся?',
             sender: true,
           },
         ],
       },
       {
         id: '721f7090-461e-43a4-a60f-f1219863605b',
-        user: 'Александров Александр',
+        user: 'Ломакин Игорь',
         messages: [
           {
             id: '721f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-08-15T08:16',
-            message: 'Здравствуйте, Елена! Да, всё хорошо',
+            datetime: '2026-04-13T20:21',
+            message: 'Понял, а в каком размере залог?',
             sender: true,
           },
           {
-            id: '731f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-08-15T08:15',
-            message: 'Иван, здравствуйте! У Вас всё в порядке?',
+            id: '721f7390-461e-43b4-a60f-f1219860605b',
+            datetime: '2026-04-13T20:18',
+            message: 'В принципе можно, но с дополнительным залогом.',
             sender: false,
+          },
+          {
+            id: '721f7390-461e-43b4-a60f-f1219860605b',
+            datetime: '2026-04-13T08:20',
+            message: 'Небольшая собака, спокойная и приученная.',
+            sender: true,
+          },
+          {
+            id: '721f7390-461e-43b4-a60f-f1219860605b',
+            datetime: '2026-04-13T08:17',
+            message: 'Добрый день. С каким именно животным?',
+            sender: false,
+          },
+          {
+            id: '731f7390-461e-43b4-a60f-f1219860605b',
+            datetime: '2026-04-13T08:15',
+            message:
+              'Здравствуйте! Увидел ваше объявление, подскажите, можно ли с домашним животным?',
+            sender: true,
           },
         ],
       },
@@ -255,32 +282,29 @@ export const handlers = [
         id: '0976b7f3-3717-4f8c-aa7f-74edf79d8925',
         fileUrl: '',
         name: 'Договор',
-        description: 'Договоре об аренде от 11.04.2026г',
+        description: 'Договор об аренде от 14.04.2026г',
       },
     ])
   }),
   http.post<{ id: string }>(`${API_URL}/facilities/:id/documents`, () => {
     return HttpResponse.json({}, { status: 201 })
   }),
-  http.get<{ id: string }>(`${API_URL}/facilities/:id/transactions`, () => {
+  http.get<{ id: string }>(`${API_URL}/facilities/:id/transactions`, async () => {
+    await delay()
+
     return HttpResponse.json([
-      {
-        id: '0976b7f3-3717-4f8c-aa7f-74edf79d8925',
-        name: 'ЖКХ Март 2026г',
-        date: '2026-04-15',
-        status: 'Оплачен',
-        price: 4000,
-      },
-      {
-        id: '0976b7f3-3717-4f8c-aa7f-74edf78d8925',
-        name: 'За квартиру Март 2026г',
-        date: '2026-03-31',
-        status: 'Просрочено',
-        price: 62000,
-      },
+      // {
+      //   id: '0976b7f3-3717-4f8c-aa7f-74edf79d8925',
+      //   name: 'Оплата за аренду',
+      //   date: '2026-04-15',
+      //   status: 'Не оплачен',
+      //   price: 90000,
+      // },
     ])
   }),
-  http.post<{ id: string }>(`${API_URL}/facilities/:id/transactions`, () => {
+  http.post<{ id: string }>(`${API_URL}/facilities/:id/transactions`, async () => {
+    await delay()
+
     return HttpResponse.json({}, { status: 201 })
   }),
 ]

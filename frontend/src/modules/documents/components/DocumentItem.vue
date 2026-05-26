@@ -19,8 +19,10 @@
       <p class="text-[16px] text-center line-clamp-2">{{ description }}</p>
     </div>
     <div class="basis-1/7 border-r h-full flex justify-center items-center">
-      <button class="w-25 rounded-[15px] py-1.5 bg-[#072768] text-white cursor-pointer">
-        <a :href="fileUrl" download>Скачать</a>
+      <button
+        class="w-25 rounded-[15px] py-1.5 bg-[#072768] text-white cursor-pointer hover:bg-[#041c4c] transition"
+      >
+        <a :href="fileUrl">Скачать</a>
       </button>
     </div>
     <div class="basis-1/7 flex flex-col justify-center items-center gap-2">

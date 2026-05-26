@@ -5,7 +5,6 @@ function checkForm(form: TFacilityForm): boolean {
   if (
     form.address === '' ||
     form.price === null ||
-    form.phone === '' ||
     form.description === '' ||
     form.images.length === 0
   ) {

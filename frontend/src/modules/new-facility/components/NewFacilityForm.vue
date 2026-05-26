@@ -5,14 +5,28 @@
   import type { TFacilityForm } from '../types'
   import { ref } from 'vue'
   import { handleForm } from '../api'
+  import { useRouter } from 'vue-router'
 
   const facilityForm = ref<TFacilityForm>({
     address: '',
+    latitude: undefined,
+    longitude: undefined,
     price: 0,
+    roomCoumt: 0,
     phone: '',
     images: [],
     description: '',
   })
+
+  const router = useRouter()
+  async function submitForm() {
+    try {
+      await handleForm(facilityForm.value)
+      router.push({ name: 'facility', params: { id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42' } })
+    } catch (err) {
+      console.log(err)
+    }
+  }
 </script>
 
 <template>
@@ -23,10 +37,7 @@
       <div class="w-3 bg-[#351303]"></div>
       <div class="w-3 bg-[#996F51]"></div>
     </div>
-    <form
-      @submit.prevent="handleForm(facilityForm)"
-      class="p-8 flex-1 flex flex-col gap-10 min-w-0"
-    >
+    <form @submit.prevent="submitForm" class="p-8 flex-1 flex flex-col gap-10 min-w-0">
       <FormInput
         v-model:input-value="facilityForm.address"
         tag="input"
@@ -36,6 +47,15 @@
         type="text"
       />
       <FormInput
+        v-model:input-value="facilityForm.roomCoumt"
+        tag="input"
+        label="Количество комнат"
+        name="price"
+        placeholder="Введите количество комнат"
+        type="number"
+        min="0"
+      />
+      <FormInput
         v-model:input-value="facilityForm.price"
         tag="input"
         label="Цена (₽/месяц)"
@@ -43,14 +63,6 @@
         placeholder="Введите цену в рублях"
         type="number"
         min="0"
-      />
-      <FormInput
-        v-model:input-value="facilityForm.phone"
-        tag="input"
-        label="Контактный телефон"
-        name="phone"
-        placeholder="Введите контактный телефон"
-        type="tel"
       />
       <FilesForm v-model:images="facilityForm.images" />
       <FormInput
