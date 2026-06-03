@@ -6,6 +6,6 @@
 <template>
   <div class="flex items-center gap-2">
     <SearchBar />
-    <FilterBar />
+    <FilterBar v-if="false" />
   </div>
 </template>
