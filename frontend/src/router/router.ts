@@ -1,16 +1,20 @@
-import { LoginBlock, RegisterBlock } from '@/modules/auth/components'
-import { FacilityInfo } from '@/modules/facility/components'
-import AuthPage from '@/pages/AuthPage.vue'
-import DashboardPage from '@/pages/DashboardPage.vue'
-import FacilitiesPage from '@/pages/FacilitiesPage.vue'
-import NewFacilityPage from '@/pages/NewFacilityPage.vue'
-import FacilityPage from '@/pages/FacilityPage.vue'
-import { createRouter, createWebHistory } from 'vue-router'
-import { FacilityChats } from '@/modules/chat/component'
-import { FacilityDocuments } from '@/modules/documents/components'
-import { FacilityTransactions } from '@/modules/transactions/components'
+import { createRouter, createWebHistory, type RouteRecordRaw } from 'vue-router'
+import { useUserStore } from '@/shared/stores'
+import { storeToRefs } from 'pinia'
+const AuthPage = () => import('@/pages/AuthPage.vue')
+const LoginBlock = () => import('@/modules/auth/components/LoginBlock.vue')
+const RegisterBlock = () => import('@/modules/auth/components/RegisterBlock.vue')
+const DashboardPage = () => import('@/pages/DashboardPage.vue')
+const FacilitiesPage = () => import('@/pages/FacilitiesPage.vue')
+const NewFacilityPage = () => import('@/pages/NewFacilityPage.vue')
+const FacilityPage = () => import('@/pages/FacilityPage.vue')
+const FacilityInfo = () => import('@/modules/facility/components/FacilityInfo.vue')
+const FacilityChats = () => import('@/modules/chat/components/FacilityChats.vue')
+const FacilityDocuments = () => import('@/modules/documents/components/FacilityDocuments.vue')
+const FacilityTransactions = () =>
+  import('@/modules/transactions/components/FacilityTransactions.vue')
 
-const routes = [
+const routes: RouteRecordRaw[] = [
   {
     path: '/',
     component: DashboardPage,
@@ -76,4 +80,12 @@ const router = createRouter({
   routes,
 })
 
+router.beforeEach((to, from) => {
+  const userStore = useUserStore()
+  const { isAuth } = storeToRefs(userStore)
+
+  if (!isAuth.value && to.name !== 'login' && to.name !== 'register') {
+    return { name: 'login' }
+  }
+})
 export default router

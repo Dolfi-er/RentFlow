@@ -3,8 +3,8 @@
   import ChatList from './ChatList.vue'
   import Chat from './TheChat.vue'
   import { computed, onMounted, provide, ref } from 'vue'
-  import type { TChat } from '../types'
-  import { fetchChats } from '../api'
+  import type { TChat } from '../types/index.ts'
+  import { fetchChats } from '../api/index.ts'
   import { useRoute } from 'vue-router'
 
   const chats = ref<TChat[]>([])

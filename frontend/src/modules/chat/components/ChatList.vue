@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { TChatInfo } from '../types'
+  import type { TChatInfo } from '../types/index.ts'
   import ChatItem from './ChatItem.vue'
 
   defineProps<{

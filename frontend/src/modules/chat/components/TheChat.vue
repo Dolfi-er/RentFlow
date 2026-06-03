@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { TMessage } from '../types'
+  import type { TMessage } from '../types/index.ts'
   import InputField from './InputField.vue'
   import MessageList from './MessageList.vue'
 

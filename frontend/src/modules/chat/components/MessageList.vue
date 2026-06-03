@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  import type { TMessage } from '../types'
+  import type { TMessage } from '../types/index.ts'
   import MessageItem from './MessageItem.vue'
 
   defineProps<{
