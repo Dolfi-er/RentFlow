@@ -5,9 +5,11 @@ import router from './router/router'
 
 async function enableMocking() {
   if (import.meta.env.VITE_API_MOCKING === 'true') {
-    const { worker } = await import('./mocks/browser')
+    const { network } = await import('virtual:msw')
+    const { handlers } = await import('./mocks/handlers.ts')
 
-    return worker.start()
+    network.configure({ handlers })
+    await network.enable()
   }
 }
 

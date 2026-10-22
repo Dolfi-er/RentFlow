@@ -1,22 +1,16 @@
-import { delay, http, HttpResponse } from 'msw'
+import { http, HttpResponse } from 'msw/http'
 
 const API_URL = 'http://localhost:5054'
 
-let callCount = 0
 export const handlers = [
   http.post(`${API_URL}/facilities`, async () => {
-    await delay()
+    delay()
     return HttpResponse.json({
       id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
     })
   }),
 
   http.get(`${API_URL}/facilities`, () => {
-    // callCount++
-    // if (callCount % 2 === 1) {
-    //   return HttpResponse.json([])
-    // }
-
     return HttpResponse.json([
       {
         id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
@@ -31,7 +25,7 @@ export const handlers = [
   }),
 
   http.post(`${API_URL}/users/auth/login`, async () => {
-    await delay()
+    delay()
     return HttpResponse.json(
       {
         value: {
@@ -45,7 +39,7 @@ export const handlers = [
   }),
 
   http.post(`${API_URL}/users/auth/registr`, async () => {
-    await delay()
+    delay()
     return HttpResponse.json(
       {},
       {
@@ -70,7 +64,7 @@ export const handlers = [
   }),
 
   http.get<{ id: string }>(`${API_URL}/facilities/:id`, async () => {
-    await delay()
+    delay()
     return HttpResponse.json({
       address: 'г. Москва, улица Кравченко, 11',
       price: 90000,
@@ -290,16 +284,15 @@ export const handlers = [
     return HttpResponse.json({}, { status: 201 })
   }),
   http.get<{ id: string }>(`${API_URL}/facilities/:id/transactions`, async () => {
-    await delay()
-
+    delay()
     return HttpResponse.json([
-      // {
-      //   id: '0976b7f3-3717-4f8c-aa7f-74edf79d8925',
-      //   name: 'Оплата за аренду',
-      //   date: '2026-04-15',
-      //   status: 'Не оплачен',
-      //   price: 90000,
-      // },
+      {
+        id: '0976b7f3-3717-4f8c-aa7f-74edf79d8925',
+        name: 'Оплата за аренду',
+        date: '2026-04-15',
+        status: 'Не оплачен',
+        price: 90000,
+      },
     ])
   }),
   http.post<{ id: string }>(`${API_URL}/facilities/:id/transactions`, async () => {
@@ -308,3 +301,6 @@ export const handlers = [
     return HttpResponse.json({}, { status: 201 })
   }),
 ]
+function delay() {
+  // throw new Error('Function not implemented.')
+}
