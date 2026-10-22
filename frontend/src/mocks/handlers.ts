@@ -3,11 +3,21 @@ import { http, HttpResponse } from 'msw/http'
 const API_URL = 'http://localhost:5054'
 
 export const handlers = [
-  http.post(`${API_URL}/facilities`, async () => {
+  http.get(`${API_URL}/facilities/types`, async () => {
+    return HttpResponse.json([
+      {
+        id: 'b14a60f0-9b6f-4337-a466-e164ab632af6',
+        name: 'Квартира',
+      },
+      {
+        id: '41181384-c31b-4717-bd80-6bfe649704c46',
+        name: 'Апартаменты',
+      },
+    ])
+  }),
+  http.post(`${API_URL}/facilities/facility`, async () => {
     delay()
-    return HttpResponse.json({
-      id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
-    })
+    return HttpResponse.json('4039d50b-b7b8-4ccb-b58d-b82f36653f42')
   }),
 
   http.get(`${API_URL}/facilities`, () => {

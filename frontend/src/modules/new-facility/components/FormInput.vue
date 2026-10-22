@@ -1,5 +1,5 @@
 <script setup lang="ts">
-  defineProps<{
+  const { type } = defineProps<{
     label: string
     name: string
     placeholder: string
@@ -17,7 +17,7 @@
     const target = event.target as HTMLInputElement | HTMLTextAreaElement
 
     if (!target) return
-    emit('update:inputValue', target.value)
+    emit('update:inputValue', type && type === 'number' ? Number(target.value) : target.value)
   }
 </script>
 

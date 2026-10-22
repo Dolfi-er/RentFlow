@@ -1,5 +1,7 @@
-export type TAddressInput = {
-  address: string
-  latitude?: number
-  longitude?: number
+export type TAddressForm = {
+  town: string
+  street: string
+  houseNumber: number
+  floor: number
+  entrance: number
 }

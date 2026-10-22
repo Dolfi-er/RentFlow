@@ -1,12 +1,12 @@
+import type { TAddressForm } from './address-input.type'
 import type { TImageItem } from './image-item.type'
 
 export type TFacilityForm = {
-  address: string
-  latitude?: number
-  longitude?: number
-  roomCoumt: number
+  address: TAddressForm
+  typeId: string
+  square: number
+  roomCount: number
   price: number
-  phone: string
-  images: TImageItem[]
   description: string
+  images: TImageItem[]
 }
