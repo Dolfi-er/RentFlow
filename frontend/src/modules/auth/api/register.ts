@@ -22,5 +22,8 @@ export async function submitRegisterForm(form: TRegisterForm): Promise<void> {
     phoneNumber,
     roleId,
     password,
+    login: 'login123',
+    repeatPassword: repeatPassword,
+    cardNumber: '2343232312322132',
   })
 }
