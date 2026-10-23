@@ -1,9 +1,10 @@
 <script setup lang="ts">
   import { formatPrice } from '@/shared/utils'
+  import noPhotoImage from '@/assets/images/facilities/no-photo.png'
 
   defineProps<{
     id: string
-    imageUrl: string
+    imageUrl: string | undefined
     address: string
     price: number
     status: string
@@ -13,7 +14,11 @@
 
 <template>
   <li class="pl-2.5 py-2.5 pr-3.5 bg-white rounded-[27px] flex gap-7 relative">
-    <img class="size-60 rounded-[27px] object-cover" :src="imageUrl" alt="Facility image" />
+    <img
+      class="size-60 rounded-[27px] object-cover"
+      :src="imageUrl || noPhotoImage"
+      alt="Facility image"
+    />
     <div class="flex-1 font-normal">
       <div
         class="flex justify-between items-center font-vioada py-2.75 text-[24px] tracking-[0.08em]"

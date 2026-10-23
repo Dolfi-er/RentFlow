@@ -20,16 +20,39 @@ export const handlers = [
     return HttpResponse.json('4039d50b-b7b8-4ccb-b58d-b82f36653f42')
   }),
 
-  http.get(`${API_URL}/facilities`, () => {
+  http.get(`${API_URL}/facilities/facility`, () => {
     return HttpResponse.json([
       {
         id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
-        imageUrl: 'https://img.dmclk.ru/vitrina/owner/15/b1/15b10d3a182b49bb8ccb1d961988b63e.jpg',
-        address: 'г. Москва, улица Кравченко, 11',
-        price: 90000,
-        status: 'Не сдаётся',
+        town: 'Москва',
+        street: 'улица Кравченко',
+        houseNumber: 11,
+        floor: 2,
+        square: 67,
+        rentPrice: 90000,
+        rentStatus: 'Не сдаётся',
         description:
           'Сдается светлая 2 комнатная квартира в хорошем районе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт 3-летней давности.',
+        applications: [
+          {
+            id: '41181384-c31b-4717-bd80-6bfe649704c4',
+            documentRef:
+              'https://img.dmclk.ru/vitrina/owner/15/b1/15b10d3a182b49bb8ccb1d961988b63e.jpg',
+          },
+        ],
+      },
+      {
+        id: '4039d50b-b7b8-4ccb-b58d-b82f36153f42',
+        town: 'Москва',
+        street: 'улица Кравченко',
+        houseNumber: 11,
+        floor: 2,
+        square: 67,
+        rentPrice: 90000,
+        rentStatus: 'Не сдаётся',
+        description:
+          'Сдается светлая 2 комнатная квартира в хорошем районе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт 3-летней давности.',
+        applications: [],
       },
     ])
   }),

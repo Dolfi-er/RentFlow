@@ -14,9 +14,9 @@
       :key="f.id"
       :id="f.id"
       :address="f.address"
-      :image-url="f.imageUrl"
-      :price="f.price"
-      :status="f.status"
+      :image-url="f.applications[0]?.documentRef"
+      :price="f.rentPrice"
+      :status="f.rentStatus"
       :description="f.description"
     />
   </ul>

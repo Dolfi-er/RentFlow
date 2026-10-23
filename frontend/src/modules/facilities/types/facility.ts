@@ -1,8 +1,18 @@
 export type TFacility = {
   id: string
-  imageUrl: string
   address: string
-  price: number
-  status: string
+  town: string
+  street: string
+  houseNumber: number
+  floor: number
+  square: number
+  rentPrice: number
+  rentStatus: string
   description: string
+  applications: TApplication[]
+}
+
+export type TApplication = {
+  id: string
+  documentRef: string
 }
