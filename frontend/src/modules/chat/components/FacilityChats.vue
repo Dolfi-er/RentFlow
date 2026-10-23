@@ -57,7 +57,7 @@
         :user="activeChat.user"
         :messages="activeChat.messages"
       />
-      <p v-else>Начните новый чат</p>
+      <p class="text-[18px] flex-1 self-center text-center" v-else>Список чатов пуст</p>
     </div>
   </section>
 </template>

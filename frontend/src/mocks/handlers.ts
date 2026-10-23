@@ -1,4 +1,5 @@
 import { http, HttpResponse } from 'msw/http'
+import { mockChats } from './mock-data'
 
 const API_URL = 'http://localhost:5054'
 
@@ -122,100 +123,24 @@ export const handlers = [
     })
   }),
 
-  http.get<{ id: string }>(`${API_URL}/facilities/:id/chats`, () => {
-    return HttpResponse.json([
-      {
-        id: '721f7090-461e-43a4-a60f-f1219860605b',
-        user: 'Крылова Елизавета',
-        messages: [
-          {
-            id: '721f7090-461e-43a4-a60f-f1219860605b',
-            datetime: '2026-04-04T16:15',
-            message: 'Договорились, спасибо!',
-            sender: true,
-          },
-          {
-            id: '721f7090-461e-43a4-a60f-f1219860605b',
-            datetime: '2026-04-04T16:12',
-            message: 'Подойдёт. Тогда давайте на 18:30.',
-            sender: false,
-          },
-          {
-            id: '721f7090-461e-43a4-a60f-f1219860605b',
-            datetime: '2026-04-04T16:05',
-            message: 'Например, завтра вечером после 18:00 подойдёт?',
-            sender: true,
-          },
-          {
-            id: '721f7090-461e-43a4-a60f-f1219860605b',
-            datetime: '2026-04-04T16:00',
-            message: 'Да, конечно. Когда вам удобно?',
-            sender: false,
-          },
-          {
-            id: '721f7090-461e-23a4-a60f-f1219860605b',
-            datetime: '2026-04-04T15:53',
-            message: 'Хорошо. Можно ли посмотреть квартиру в ближайшие дни?',
-            sender: true,
-          },
-          {
-            id: '721f7090-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-04T11:50',
-            message: 'Добрый день. Да, объявление актуально',
-            sender: false,
-          },
-          {
-            id: '731f7090-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-04T10:02',
-            message: 'Здравствуйте! Подскажите, квартира ещё сдаётся?',
-            sender: true,
-          },
-        ],
-      },
-      {
-        id: '721f7090-461e-43a4-a60f-f1219863605b',
-        user: 'Ломакин Игорь',
-        messages: [
-          {
-            id: '721f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-13T20:21',
-            message: 'Понял, а в каком размере залог?',
-            sender: true,
-          },
-          {
-            id: '721f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-13T20:18',
-            message: 'В принципе можно, но с дополнительным залогом.',
-            sender: false,
-          },
-          {
-            id: '721f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-13T08:20',
-            message: 'Небольшая собака, спокойная и приученная.',
-            sender: true,
-          },
-          {
-            id: '721f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-13T08:17',
-            message: 'Добрый день. С каким именно животным?',
-            sender: false,
-          },
-          {
-            id: '731f7390-461e-43b4-a60f-f1219860605b',
-            datetime: '2026-04-13T08:15',
-            message:
-              'Здравствуйте! Увидел ваше объявление, подскажите, можно ли с домашним животным?',
-            sender: true,
-          },
-        ],
-      },
-    ])
+  http.get(`${API_URL}/chats/dialogue/all/:facilityId`, () => {
+    return HttpResponse.json({
+      value: mockChats.map((chat) => ({ id: chat.chatId, name: chat.user })),
+    })
   }),
 
-  http.post<{ id: string }>(`${API_URL}/chats/:id`, () => {
-    return HttpResponse.json({
-      id: crypto.randomUUID(),
-    })
+  http.get<{ chatId: string }>(`${API_URL}/chats/dialogue/:chatId`, ({ params }) => {
+    const chat = mockChats.find((chat) => chat.chatId === params.chatId)
+
+    if (!chat) {
+      return HttpResponse.json({ value: null }, { status: 404 })
+    }
+
+    return HttpResponse.json({ value: chat })
+  }),
+
+  http.post(`${API_URL}/chats/messages`, () => {
+    return HttpResponse.json(crypto.randomUUID())
   }),
 
   http.get(`${API_URL}/dashboard`, () => {

@@ -1,14 +1,12 @@
 <script setup lang="ts">
   import { inject, ref } from 'vue'
   import { sendMessage } from '../api'
-  import { useRoute } from 'vue-router'
 
   const { chatId } = defineProps<{
     chatId: string
   }>()
   const inputValue = ref<string>('')
 
-  const route = useRoute()
   const addMessage =
     inject<(chatId: string, messageId: string, message: string) => void>('addMessage')
   async function handleMessage() {
@@ -16,7 +14,7 @@
       const message = inputValue.value
       if (message.length === 0) return
 
-      const messageId = await sendMessage(route.params?.id as string, message)
+      const messageId = await sendMessage(chatId, message)
       addMessage?.(chatId, messageId, message)
 
       inputValue.value = ''
