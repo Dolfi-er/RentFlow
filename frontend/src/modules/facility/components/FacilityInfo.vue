@@ -8,12 +8,23 @@
   import { formatPrice } from '@/shared/utils'
 
   const facility = ref<TFacility>({
-    address: '',
-    price: 0,
-    roomCount: 0,
-    phone: '',
-    images: [],
+    address: {
+      address: '',
+      town: '',
+      street: '',
+      houseNumber: 0,
+      entrance: 0,
+      floor: 0,
+    },
+    info: {
+      typeName: '',
+      square: 0,
+      roomCount: 0,
+    },
+    rentPrice: 0,
+    rentStatus: '',
     description: '',
+    applications: [],
   })
 
   const showTooltip = ref<boolean>(false)
@@ -41,19 +52,40 @@
     <div class="flex-1 p-8 flex flex-col gap-10 min-w-0">
       <div class="flex flex-col gap-2 text-[20px]">
         <p>Адрес</p>
-        <p class="font-normal">{{ facility.address }}</p>
-      </div>
-      <div class="flex flex-col gap-2 text-[20px]">
-        <p>Цена (₽/месяц)</p>
-        <p class="font-normal">{{ formatPrice(facility.price) }}</p>
-      </div>
-      <div class="flex flex-col gap-2 text-[20px]">
-        <p>Количество комнат</p>
-        <p class="font-normal">{{ facility.roomCount }}</p>
+        <p class="font-normal">{{ facility.address.address }}</p>
       </div>
       <div class="flex flex-col gap-2 text-[20px]">
         <p>Фото</p>
-        <ImageList :image-urls="facility.images" />
+        <ImageList :image-urls="facility.applications.map((a) => a.documentRef)" />
+      </div>
+      <div class="flex gap-10">
+        <div class="flex flex-col gap-2 text-[20px]">
+          <p>Подъезд</p>
+          <p class="font-normal">{{ facility.address.entrance }}</p>
+        </div>
+        <div class="flex flex-col gap-2 text-[20px]">
+          <p>Этаж</p>
+          <p class="font-normal">{{ facility.address.floor }}</p>
+        </div>
+        <div class="flex flex-col gap-2 text-[20px]">
+          <p>Тип</p>
+          <p class="font-normal">{{ facility.info.typeName }}</p>
+        </div>
+      </div>
+      <div class="flex gap-10">
+        <div class="flex flex-col gap-2 text-[20px]">
+          <p>Площадь</p>
+          <p class="font-normal">{{ facility.info.square }}м<sup>2</sup></p>
+        </div>
+
+        <div class="flex flex-col gap-2 text-[20px]">
+          <p>Количество комнат</p>
+          <p class="font-normal">{{ facility.info.roomCount }}</p>
+        </div>
+      </div>
+      <div class="flex flex-col gap-2 text-[20px]">
+        <p>Цена (₽/месяц)</p>
+        <p class="font-normal">{{ formatPrice(facility.rentPrice) }}</p>
       </div>
       <div class="flex flex-col gap-2 text-[20px]">
         <p>Описание</p>

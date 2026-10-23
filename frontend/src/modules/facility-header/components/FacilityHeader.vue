@@ -9,7 +9,10 @@
 
   const facilityInfo = ref<TFacilityInfo>({
     address: '',
-    status: '',
+    town: '',
+    street: '',
+    houseNumber: 0,
+    rentStatus: '',
   })
 
   const route = useRoute()
@@ -33,7 +36,7 @@
   const changeStatus = () => {
     setTimeout(() => {
       closeModal()
-      facilityInfo.value.status = 'Не сдаётся'
+      facilityInfo.value.rentStatus = 'Не сдаётся'
     }, 300)
   }
 </script>
@@ -42,7 +45,7 @@
   <div class="flex justify-between">
     <HeadText :title="facilityInfo.address" subtitle="Ваш объект"></HeadText>
     <div class="flex gap-1 items-center">
-      <p class="text-[32px] font-vioada font-normal">{{ facilityInfo.status }}</p>
+      <p class="text-[32px] font-vioada font-normal">{{ facilityInfo.rentStatus }}</p>
       <button @click="openModal" class="size-10 cursor-pointer flex">
         <img src="@/assets/svg/facilities/down-arrow.svg" alt="Down arrow icon" />
       </button>

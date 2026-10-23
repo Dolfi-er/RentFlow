@@ -1,4 +1,7 @@
 export type TFacilityInfo = {
   address: string
-  status: string
+  town: string
+  street: string
+  houseNumber: number
+  rentStatus: string
 }

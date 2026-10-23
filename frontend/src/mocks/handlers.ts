@@ -96,19 +96,28 @@ export const handlers = [
     })
   }),
 
-  http.get<{ id: string }>(`${API_URL}/facilities/:id`, async () => {
+  http.get<{ id: string }>(`${API_URL}/facilities/facility/:id`, async () => {
     delay()
     return HttpResponse.json({
-      address: 'г. Москва, улица Кравченко, 11',
-      price: 90000,
+      id: '4039d50b-b7b8-4ccb-b58d-b82f36653f42',
+      town: 'Москва',
+      street: 'улица Кравченко',
+      houseNumber: 11,
+      entrance: 4,
+      floor: 2,
+      typeName: 'Квартира',
+      square: 67,
       roomCount: 2,
-      phone: '+7-923-456-78-90',
-      status: 'Сдаётся',
+      rentPrice: 90000,
+      rentStatus: 'Не сдаётся',
       description:
         'Сдается светлая 2 комнатная квартира в хорошем районе. Идеальное пространство для одного или пары, ценящих комфорт и функциональность. В квартире сделан качественный ремонт 3-летней давности.',
-      images: [
-        'https://i.pinimg.com/originals/20/80/d1/2080d1e51070c3cb12e85afee0d681db.webp?nii=t',
-        'https://img.dmclk.ru/vitrina/owner/15/b1/15b10d3a182b49bb8ccb1d961988b63e.jpg',
+      applications: [
+        {
+          id: '41181384-c31b-4717-bd80-6bfe649704c4',
+          documentRef:
+            'https://img.dmclk.ru/vitrina/owner/15/b1/15b10d3a182b49bb8ccb1d961988b63e.jpg',
+        },
       ],
     })
   }),
