@@ -36,6 +36,8 @@ public static class ProgrammExtensions
         });
         services.AddSingleton<MongoContext>();
 
+        services.AddGrpc();
+
         services.AddHttpContextAccessor();
         services.AddScoped<ITokenAccessor, TokenAccessor>();
 
@@ -61,8 +63,32 @@ public static class ProgrammExtensions
         {
             options.SwaggerDoc("v1", new OpenApiInfo
             {
-                Title = "Facility Service",
+                Title = "UserService",
                 Version = "v1"
+            });
+
+            options.AddSecurityDefinition("UserHeader", new OpenApiSecurityScheme
+            {
+                Description = "Введите X-User-Id (GUID пользователя)",
+                Name = "X-User-Id",
+                In = ParameterLocation.Header,
+                Type = SecuritySchemeType.ApiKey,
+                Scheme = "UserHeader"
+            });
+
+            options.AddSecurityRequirement(new OpenApiSecurityRequirement
+            {
+                {
+                    new OpenApiSecurityScheme
+                    {
+                        Reference = new OpenApiReference
+                        {
+                            Type = ReferenceType.SecurityScheme,
+                            Id = "UserHeader"
+                        }
+                    },
+                    new string[] {}
+                }
             });
         });
         return services;
@@ -70,15 +96,18 @@ public static class ProgrammExtensions
 
     public static WebApplication ConfigureApp(this WebApplication app)
     {
+        app.UseRouting();
+        app.MapGrpcService<FacilityGrpcService>();
         app.UseSwagger();
         app.UseSwaggerUI(c =>
         {
             c.SwaggerEndpoint("/swagger/v1/swagger.json", " v1");
+            c.RoutePrefix = string.Empty; 
         });
 
         app.ApplyMigrations();
 
-        app.UseHttpsRedirection();
+        //app.UseHttpsRedirection();
         app.UseAuthentication();
         app.UseAuthorization();
 

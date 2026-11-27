@@ -1,4 +1,6 @@
 using System.Text.Json;
+using Grpc.Net.Client;
+using GrpcContracts.Protos;
 using Backend.DTOs;
 using Backend.Models;
 using Backend.Repositories;
@@ -14,6 +16,9 @@ public static class ProgrammExtensions
 {
     public static IServiceCollection AddServices(this IServiceCollection services, IConfiguration configuration)
     {
+        AppContext.SetSwitch(
+        "System.Net.Http.SocketsHttpHandler.Http2UnencryptedSupport",
+        true);
         services.AddControllersWithViews()
             .AddJsonOptions(options =>
             {
@@ -28,8 +33,14 @@ public static class ProgrammExtensions
         var dbPassword = configuration["DB_PASSWORD"];
         var connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username={dbUser};Password={dbPassword}";
 
+        services.AddGrpcClient<FacilityGrpc.FacilityGrpcClient>(o =>
+        {
+            o.Address = new Uri("https://localhost:5103");
+        });
         services.AddDbContext<Context>(options => options.UseNpgsql(connectionString));
         services.AddEndpointsApiExplorer();
+        services.AddScoped<IFacilityClient, FacilityGrpcClient>();
+        services.AddScoped<IInviteService, InviteService>();
         services.AddScoped<IRoleRepository, RoleRepository>();
         services.AddScoped<IRoleService, RoleService>();
         services.AddScoped<IUserInfoRepository, UserInfoRepository>();

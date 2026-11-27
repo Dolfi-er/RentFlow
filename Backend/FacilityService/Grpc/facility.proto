@@ -1,0 +1,16 @@
+syntax = "proto3";
+
+option csharp_namespace = "GrpcContracts.Protos";
+
+service FacilityGrpc {
+    rpc CheckOwner (CheckOwnerRequest) returns (CheckOwnerResponse);
+}
+
+message CheckOwnerRequest {
+    string UserId = 1;
+    string FacilityId = 2;
+}
+
+message CheckOwnerResponse {
+    bool Answer = 1;
+}
