@@ -1,7 +1,9 @@
 using System.Text.Json;
-using FacilityService.Models;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.OpenApi.Models;
+using SubscriptionsService.Models;
+using SubscriptionsService.Repositories;
+using SubscriptionsService.Services;
 
 namespace SubscriptionsService.Extensions;
 
@@ -25,6 +27,9 @@ public static class ProgrammExtensions
         string connectionString = $"Host={dbHost};Port={dbPort};Database={dbName};Username={dbUser};Password={dbPassword}";
 
         services.AddDbContext<Context>(options => options.UseNpgsql(connectionString));
+
+        services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
+        services.AddScoped<IMySubscriptionService, MySubscriptionService>();
 
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>

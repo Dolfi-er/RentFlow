@@ -1,5 +1,5 @@
-using FacilityService.Models;
 using Microsoft.EntityFrameworkCore;
+using SubscriptionsService.Models;
 
 namespace SubscriptionsService.Extensions;
 

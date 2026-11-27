@@ -2,7 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using SubscriptionsService.Models.Entities;
 
-namespace FacilityService.Models.Configurations;
+namespace SubscriptionsService.Models.Configurations;
 
 public class ApplicationConfiguration : IEntityTypeConfiguration<ApplicationEntity>
 {

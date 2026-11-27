@@ -1,8 +1,8 @@
-using FacilityService.Models.Configurations;
 using Microsoft.EntityFrameworkCore;
+using SubscriptionsService.Models.Configurations;
 using SubscriptionsService.Models.Entities;
 
-namespace FacilityService.Models;
+namespace SubscriptionsService.Models;
 
 public class Context : DbContext
 {
