@@ -35,7 +35,8 @@ public static class ProgrammExtensions
 
         services.AddGrpcClient<FacilityGrpc.FacilityGrpcClient>(o =>
         {
-            o.Address = new Uri("https://localhost:5103");
+            var address = configuration["FacilityGrpc"];
+            o.Address = new Uri(string.IsNullOrWhiteSpace(address) ? "https://localhost:5103" : address);
         });
         services.AddDbContext<Context>(options => options.UseNpgsql(connectionString));
         services.AddEndpointsApiExplorer();

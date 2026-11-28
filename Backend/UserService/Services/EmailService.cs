@@ -7,8 +7,10 @@ public class EmailService : IEmailService
 {
     private string emailAddress;
     private string emailPassword;
+    private readonly IConfiguration _configuration;
     public EmailService(IConfiguration configuration)
     {
+        _configuration = configuration;
         emailAddress = configuration["EmailSettings:Address"]!;
         emailPassword = configuration["EmailSettings:Password"]!;
     }
@@ -26,8 +28,13 @@ public class EmailService : IEmailService
 
         using (var client = new SmtpClient())
         {
-            await client.ConnectAsync("smtp.yandex.ru", 465, true);
-            await client.AuthenticateAsync(emailAddress, emailPassword);
+            await client.ConnectAsync(_configuration["EmailSettings:SmtpHost"] ?? "smtp.yandex.ru",
+                _configuration.GetValue("EmailSettings:SmtpPort", 465),
+                _configuration.GetValue("EmailSettings:SmtpUseSsl", true)
+                    ? MailKit.Security.SecureSocketOptions.SslOnConnect
+                    : MailKit.Security.SecureSocketOptions.None);
+            if (_configuration.GetValue("EmailSettings:SmtpAuthenticate", true))
+                await client.AuthenticateAsync(emailAddress, emailPassword);
             await client.SendAsync(emailMessage);
 
             await client.DisconnectAsync(true);

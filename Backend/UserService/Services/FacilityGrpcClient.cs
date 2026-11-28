@@ -11,7 +11,7 @@ public class FacilityGrpcClient : IFacilityClient
         _client = client;
     }
 
-    public async Task<bool> CheckOwner(Guid userId, Guid facilityId)
+    public async Task<bool> CheckOwner(Guid userId, Guid facilityId, CancellationToken cancellationToken = default)
     {
        try
         {
@@ -19,7 +19,7 @@ public class FacilityGrpcClient : IFacilityClient
             {
                 UserId = userId.ToString(),
                 FacilityId = facilityId.ToString()
-            });
+            }, deadline: DateTime.UtcNow.AddSeconds(5), cancellationToken: cancellationToken);
 
             return response.Answer;
         }

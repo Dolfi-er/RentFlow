@@ -1,7 +1,6 @@
 using Grpc.Core;
 using GrpcContracts.Protos;
 using FacilityService.Repositories;
-using FacilityService.Models.Entities;
 
 public class FacilityGrpcService : FacilityGrpc.FacilityGrpcBase
 {
@@ -12,10 +11,10 @@ public class FacilityGrpcService : FacilityGrpc.FacilityGrpcBase
     }
     public override async Task<CheckOwnerResponse> CheckOwner(CheckOwnerRequest request,ServerCallContext context)
     {
-        var userId = Guid.Parse(request.UserId);
-        var facilityId =Guid.Parse(request.FacilityId);
-        List<FacilityEntity> entities =await _facilityRepository.GetAllAsync(userId);
-        if(entities.Any(f => f.Id == facilityId)) return new CheckOwnerResponse(){Answer =true};
-        throw new RpcException(new Status(StatusCode.PermissionDenied,"You are not the owner"));
+        if (!Guid.TryParse(request.UserId, out var userId) || !Guid.TryParse(request.FacilityId, out var facilityId))
+            throw new RpcException(new Status(StatusCode.InvalidArgument, "UserId and FacilityId must be GUIDs."));
+
+        var isOwner = await _facilityRepository.IsOwnerAsync(facilityId, userId, context.CancellationToken);
+        return new CheckOwnerResponse { Answer = isOwner };
     }
 }

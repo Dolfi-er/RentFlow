@@ -21,6 +21,9 @@ public class FacilityRepository : IFacilityRepository
                                         .FirstOrDefaultAsync(a => a.Id == facilityId);
     }
 
+    public Task<bool> IsOwnerAsync(Guid facilityId, Guid userId, CancellationToken cancellationToken) =>
+        _context.Facilities.AnyAsync(facility => facility.Id == facilityId && facility.OwnerId == userId, cancellationToken);
+
     public async Task<List<FacilityEntity>> GetAllAsync(Guid? ownerId = null)
     {
         IQueryable<FacilityEntity> query = _context.Facilities.Include(f => f.Type)

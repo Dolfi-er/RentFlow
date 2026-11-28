@@ -39,8 +39,10 @@ public class MessageService : IMessageService
 
     public async Task<Result<bool>> DeleteMessage(Guid messageId)
     {
+        var userId = _tokenAccessor.GetUserId();
+        if (userId is null) return Result<bool>.Error(ErrorCode.InvalidAccessToken);
         Message? message = await _messageRepository.GetById(messageId);
-        if (message is null) return Result<bool>.Error(ErrorCode.MessageNotFound);
+        if (message is null || message.SenderId != userId) return Result<bool>.Error(ErrorCode.MessageNotFound);
         message.DeleteMessage();
         await _messageRepository.UpdateChanges(message);
         await _hub.Clients.Group(message.ChatId.ToString()).SendAsync("MessageDeleted", messageId);
@@ -49,8 +51,10 @@ public class MessageService : IMessageService
 
     public async Task<Result<bool>> UpdateMessage(PutMessage putMessage)
     {
+        var userId = _tokenAccessor.GetUserId();
+        if (userId is null) return Result<bool>.Error(ErrorCode.InvalidAccessToken);
         Message? message = await _messageRepository.GetById(putMessage.Id);
-        if (message is null) return Result<bool>.Error(ErrorCode.MessageNotFound);
+        if (message is null || message.SenderId != userId) return Result<bool>.Error(ErrorCode.MessageNotFound);
         message.Update(putMessage.Text);
         await _messageRepository.UpdateChanges(message);
         await _hub.Clients.Group(message.ChatId.ToString())

@@ -29,6 +29,10 @@ services:
       - DB_HOST=postgres
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - Kestrel__Endpoints__Http__Url=http://0.0.0.0:80
+      - Kestrel__Endpoints__Http__Protocols=Http1
+      - Kestrel__Endpoints__Grpc__Url=http://0.0.0.0:5103
+      - Kestrel__Endpoints__Grpc__Protocols=Http2
     depends_on:
       redis:
         condition: service_healthy
@@ -67,6 +71,7 @@ services:
       - DB_HOST=postgres
       - REDIS_HOST=redis
       - REDIS_PORT=6379
+      - FacilityGrpc=http://facility_service:5103
     depends_on:
       redis:
         condition: service_healthy

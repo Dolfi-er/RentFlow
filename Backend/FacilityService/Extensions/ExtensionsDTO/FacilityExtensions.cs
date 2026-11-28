@@ -50,7 +50,7 @@ public static class FacilityExtensions
             HouseNumber = postFacilityDTO.HouseNumber,
             Floor = postFacilityDTO.Floor,
             Apartment = postFacilityDTO.Apartment,
-            Entrance = postFacilityDTO.Apartment,
+            Entrance = postFacilityDTO.Entrance,
         };
     }
 

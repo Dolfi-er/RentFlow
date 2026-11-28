@@ -1,6 +1,6 @@
 using Backend.Models;
 using Backend.Models.Entities;
-using MongoDB.Driver.Linq;
+using Microsoft.EntityFrameworkCore;
 
 namespace Backend.Repositories;
 
@@ -22,7 +22,7 @@ public class MessageRepository : IMessageRepository
 
     public Task<Message?> GetById(Guid id)
     {
-        return _context.Messages.FirstOrDefaultAsync(m =>m.Id == id)!;
+        return _context.Messages.FirstOrDefaultAsync(m => m.Id == id);
     }
 
     public Task UpdateChanges(Message message)

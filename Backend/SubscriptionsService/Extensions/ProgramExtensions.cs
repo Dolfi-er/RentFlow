@@ -28,6 +28,8 @@ public static class ProgrammExtensions
 
         services.AddDbContext<Context>(options => options.UseNpgsql(connectionString));
 
+        services.AddHttpContextAccessor();
+        services.AddScoped<ITokenAccessor, TokenAccessor>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IMySubscriptionService, MySubscriptionService>();
 

@@ -7,6 +7,7 @@ public interface IFacilityRepository
     Task<Guid> CreateAsync(FacilityEntity facilityEntity);
     Task<List<FacilityEntity>> GetAllAsync(Guid? ownerId = null);
     Task<FacilityEntity?> GetByIdAsync(Guid facilityId);
+    Task<bool> IsOwnerAsync(Guid facilityId, Guid userId, CancellationToken cancellationToken);
     Task RemoveApplications(FacilityEntity facilityEntity);
     Task RemoveAsync(Guid facilityId);
     Task<bool> SaveChangesAsync();
