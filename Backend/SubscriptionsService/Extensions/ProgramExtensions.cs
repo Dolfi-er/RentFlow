@@ -1,6 +1,6 @@
 using System.Text.Json;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using SubscriptionsService.Models;
 using SubscriptionsService.Repositories;
 using SubscriptionsService.Services;

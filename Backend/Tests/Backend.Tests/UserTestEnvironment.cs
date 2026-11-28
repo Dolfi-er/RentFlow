@@ -171,7 +171,7 @@ public class UserTestEnvironment : IAsyncLifetime
     {
         var metadata = typeof(UserTestEnvironment).Assembly.GetCustomAttributes<AssemblyMetadataAttribute>()
             .ToDictionary(attribute => attribute.Key, attribute => attribute.Value!);
-        var appDirectory = Path.Combine(metadata["BackendDirectory"], name, "bin", metadata["BuildConfiguration"], "net9.0");
+        var appDirectory = Path.Combine(metadata["BackendDirectory"], name, "bin", metadata["BuildConfiguration"], "net10.0");
         var assembly = Path.Combine(appDirectory, $"{name}.dll");
         if (!File.Exists(assembly))
             throw new FileNotFoundException($"Build {name} before running the integration tests.", assembly);

@@ -35,7 +35,9 @@ public class EmailService : IEmailService
                     : MailKit.Security.SecureSocketOptions.None);
             if (_configuration.GetValue("EmailSettings:SmtpAuthenticate", true))
                 await client.AuthenticateAsync(emailAddress, emailPassword);
-            await client.SendAsync(emailMessage);
+            var result = await client.SendAsync(new SmtpSendRequest(emailMessage));
+            if (result.AcceptedRecipients.Count == 0)
+                throw new InvalidOperationException("SMTP did not accept the message recipient.");
 
             await client.DisconnectAsync(true);
         }

@@ -8,7 +8,7 @@
 dotnet test Backend/Tests/Backend.Tests/Backend.Tests.csproj --filter "FullyQualifiedName~UserTests|FullyQualifiedName~PasswordRecoveryTests" --logger "trx;LogFileName=UserTests.trx"
 ```
 
-Для сборки нужен SDK .NET 10, для запуска Gateway и UserService — ASP.NET Core Runtime 9. Установите PostgreSQL с серверными утилитами `initdb` и `postgres`. Они должны быть доступны через `PATH` или через переменную `TEST_POSTGRES_BIN`, указывающую на каталог `bin` PostgreSQL.
+Для сборки и запуска нужен SDK .NET 10 с ASP.NET Core Runtime 10. Установите PostgreSQL с серверными утилитами `initdb` и `postgres`. Они должны быть доступны через `PATH` или через переменную `TEST_POSTGRES_BIN`, указывающую на каталог `bin` PostgreSQL.
 
 Фикстура создаёт отдельный экземпляр PostgreSQL во временном каталоге и запускает UserService, который применяет штатные миграции. Затем фикстура добавляет тестовую роль и запускает Gateway с адресом этого экземпляра UserService. Все HTTP-запросы проверок отправляются на Gateway. По завершении набора фикстура завершает процессы и удаляет временный каталог вместе с базой. Отчёт TRX сохраняется в каталоге `TestResults` тестового проекта.
 

@@ -24,7 +24,9 @@ public sealed class PasswordRecoveryTests(PasswordRecoveryTestEnvironment enviro
         Assert.Equal(HttpStatusCode.OK, requested.StatusCode);
         var mail = await environment.ReceiveEmailAsync();
         Assert.Equal(registration.Email, Assert.Single(mail.To.Mailboxes).Address);
-        var code = Regex.Match(mail.HtmlBody, @"class='code'>(\d{6})</div>").Groups[1].Value;
+        var htmlBody = mail.HtmlBody;
+        Assert.NotNull(htmlBody);
+        var code = Regex.Match(htmlBody, @"class='code'>(\d{6})</div>").Groups[1].Value;
         Assert.NotEmpty(code);
 
         const string newPassword = "ResetCourse9!";

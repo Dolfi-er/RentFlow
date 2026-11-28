@@ -30,7 +30,7 @@ public class RecoveryCodeRepository : IRecoveryCodeRepository
         if (value.IsNullOrEmpty)
             return null;
 
-        return JsonSerializer.Deserialize<RecoveryData>(value!);
+        return JsonSerializer.Deserialize<RecoveryData>(value.ToString());
     }
     public async Task<bool> UpdateRecoveryCodeAsync(string email, RecoveryData data, TimeSpan expiry)
     {

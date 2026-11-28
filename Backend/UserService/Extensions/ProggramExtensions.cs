@@ -7,7 +7,7 @@ using Backend.Repositories;
 using Backend.Services;
 using FluentValidation;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using StackExchange.Redis;
 
 namespace Backend.Extensions;
@@ -82,19 +82,9 @@ public static class ProgrammExtensions
                 Scheme = "UserHeader"
             });
 
-            options.AddSecurityRequirement(new OpenApiSecurityRequirement
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "UserHeader"
-                        }
-                    },
-                    new string[] {}
-                }
+                [new OpenApiSecuritySchemeReference("UserHeader", document)] = []
             });
         });
         return services;

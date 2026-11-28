@@ -4,7 +4,7 @@ using Backend.Repositories;
 using Backend.Services;
 using Backend.Hubs;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.OpenApi.Models;
+using Microsoft.OpenApi;
 using MongoDB.Driver;
 
 namespace Backend.Extensions;
@@ -83,19 +83,9 @@ public static class ProgrammExtensions
                 Type = SecuritySchemeType.ApiKey
             });
 
-            options.AddSecurityRequirement(new OpenApiSecurityRequirement
+            options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
-                {
-                    new OpenApiSecurityScheme
-                    {
-                        Reference = new OpenApiReference
-                        {
-                            Type = ReferenceType.SecurityScheme,
-                            Id = "ChatHeader"
-                        }
-                    },
-                    Array.Empty<string>()
-                }
+                [new OpenApiSecuritySchemeReference("ChatHeader", document)] = []
             });
         });
 

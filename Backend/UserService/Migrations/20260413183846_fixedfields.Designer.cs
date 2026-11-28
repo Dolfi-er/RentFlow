@@ -13,7 +13,7 @@ namespace UserService.Migrations
 {
     [DbContext(typeof(Context))]
     [Migration("20260413183846_fixedfields")]
-    partial class fixedfields
+    partial class FixedFields
     {
         /// <inheritdoc />
         protected override void BuildTargetModel(ModelBuilder modelBuilder)

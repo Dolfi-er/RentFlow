@@ -23,7 +23,7 @@ public class InviteRepository : IInviteRepository
         var key = GetKey(token);
         var value =await _db.StringGetAsync(key);
         if(value.IsNullOrEmpty) return null;
-        return JsonSerializer.Deserialize<Invite>(value!);
+        return JsonSerializer.Deserialize<Invite>(value.ToString());
     }
 
     public async Task<bool> SaveInvite(string token, Invite invite)
