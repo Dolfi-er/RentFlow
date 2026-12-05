@@ -1,8 +1,9 @@
-using System.IdentityModel.Tokens.Jwt;
+using System.Security.Claims;
 using System.Text;
 using System.Text.Json;
 using System.Threading.RateLimiting;
 using DotNetEnv;
+using Microsoft.AspNetCore.Authentication;
 using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 
@@ -97,20 +98,19 @@ app.UseAuthorization();
 
 app.Use(async (context, next) =>
 {
-    if (context.Request.Headers.TryGetValue("Authorization", out var authHeader))
+    // Удаляем заголовок, который мог быть передан клиентом.
+    context.Request.Headers.Remove("X-User-Id");
+
+    // Проверяем JWT с помощью настроенной схемы аутентификации.
+    var authResult = await context.AuthenticateAsync("Bearer");
+
+    // Извлекаем идентификатор только после успешной проверки токена.
+    if (authResult.Succeeded && authResult.Principal is not null)
     {
-        var token = authHeader.ToString().Replace("Bearer ", "");
-        var handler = new JwtSecurityTokenHandler();
+        var userId = authResult.Principal.FindFirst(ClaimTypes.NameIdentifier)?.Value;
 
-        try
-        {
-            var jwt = handler.ReadJwtToken(token);
-            var userId = jwt.Claims.FirstOrDefault(c => c.Type == "http://schemas.xmlsoap.org/ws/2005/05/identity/claims/nameidentifier")?.Value;
-
-            if (!string.IsNullOrEmpty(userId))
-                context.Request.Headers["X-User-Id"] = userId;
-        }
-        catch { }
+        if (!string.IsNullOrEmpty(userId))
+            context.Request.Headers["X-User-Id"] = userId;
     }
 
     await next();
