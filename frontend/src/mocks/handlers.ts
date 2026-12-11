@@ -1,9 +1,11 @@
 import { http, HttpResponse } from 'msw/http'
+import { chatWebSocketHandler } from './chat-websocket'
 import { mockChats } from './mock-data'
 
 const API_URL = 'http://localhost:5054'
 
 export const handlers = [
+  chatWebSocketHandler,
   http.get(`${API_URL}/facilities/types`, async () => {
     return HttpResponse.json([
       {

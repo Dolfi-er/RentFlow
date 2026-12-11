@@ -13,3 +13,11 @@ export type TChatInfoResponse = {
     message: string
   }[]
 }
+
+export type TChatMessageEvent = {
+  id: string
+  chatId: string
+  text: string
+  senderId: string
+  sendDate: string
+}
