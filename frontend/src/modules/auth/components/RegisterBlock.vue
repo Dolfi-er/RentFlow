@@ -1,11 +1,11 @@
 <script setup lang="ts">
-  import { onMounted, ref } from 'vue'
+  import { computed, onMounted, ref, watchEffect } from 'vue'
   import FormInput from './FormInput.vue'
   import { fetchRoles, submitRegisterForm } from '../api'
   import type { TRegisterForm, TRole } from '../types'
   import FormButton from './FormButton.vue'
   import { AxiosError } from 'axios'
-  import { useRouter } from 'vue-router'
+  import { useRoute, useRouter } from 'vue-router'
 
   const roles = ref<TRole[]>([])
   onMounted(async () => {
@@ -25,11 +25,24 @@
     repeatPassword: '',
   })
 
+  const route = useRoute()
   const router = useRouter()
+  const invitationToken = computed(() => {
+    const { invitation } = route.query
+    return typeof invitation === 'string' && invitation.trim() !== '' ? invitation : undefined
+  })
+
+  watchEffect(() => {
+    if (invitationToken.value) {
+      const tenantRole = roles.value.find((role) => role.name === 'Арендатор')
+      if (tenantRole) registerForm.value.roleId = tenantRole.id
+    }
+  })
+
   const error = ref<string | null>(null)
   async function handleRegisterForm() {
     try {
-      await submitRegisterForm(registerForm.value)
+      await submitRegisterForm(registerForm.value, invitationToken.value)
 
       router.push({ name: 'login' })
     } catch (err) {
@@ -87,7 +100,7 @@
         placeholder="Минимум 8 символов"
         type="password"
         minlength="8"
-        v-model="registerForm.password"
+        v-model:input-value="registerForm.password"
       />
       <FormInput
         label="Повторите пароль"
@@ -95,7 +108,7 @@
         placeholder="Минимум 8 символов"
         type="password"
         minlength="8"
-        v-model="registerForm.repeatPassword"
+        v-model:input-value="registerForm.repeatPassword"
       />
     </div>
     <p v-if="error" class="mt-6 text-[18px] text-center font-roboto font-normal text-[#cc1616]">

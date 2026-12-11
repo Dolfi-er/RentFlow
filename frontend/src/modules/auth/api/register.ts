@@ -1,7 +1,7 @@
 import api from '@/services/axios'
 import type { TRegisterForm } from '../types'
 
-export async function submitRegisterForm(form: TRegisterForm): Promise<void> {
+export async function submitRegisterForm(form: TRegisterForm, invitation?: string): Promise<void> {
   const { email, fullName, phoneNumber, roleId, password, repeatPassword } = form
 
   if (!Object.values(form).every((value) => value !== '')) {
@@ -25,5 +25,6 @@ export async function submitRegisterForm(form: TRegisterForm): Promise<void> {
     login: 'login123',
     repeatPassword: repeatPassword,
     cardNumber: '2343232312322132',
+    ...(invitation ? { invitation } : {}),
   })
 }

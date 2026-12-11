@@ -21,6 +21,10 @@ export const handlers = [
     return HttpResponse.json('4039d50b-b7b8-4ccb-b58d-b82f36653f42')
   }),
 
+  http.post(`${API_URL}/facilities/:id/invitations`, () => {
+    return HttpResponse.json({ token: crypto.randomUUID() }, { status: 201 })
+  }),
+
   http.get(`${API_URL}/facilities/facility`, () => {
     return HttpResponse.json([
       {

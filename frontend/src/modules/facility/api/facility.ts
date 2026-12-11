@@ -23,3 +23,8 @@ export async function fetchFacility(id: string): Promise<TFacility> {
     applications: data.applications,
   }
 }
+
+export async function createInvitationToken(id: string): Promise<string> {
+  const { data } = await api.post<{ token: string }>(`facilities/${id}/invitations`)
+  return data.token
+}

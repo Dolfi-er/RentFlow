@@ -3,8 +3,8 @@
   import ImageList from './ImageList.vue'
   import { onMounted, ref } from 'vue'
   import type { TFacility } from '../types'
-  import { fetchFacility } from '../api'
-  import { useRoute } from 'vue-router'
+  import { createInvitationToken, fetchFacility } from '../api'
+  import { useRoute, useRouter } from 'vue-router'
   import { formatPrice } from '@/shared/utils'
 
   const facility = ref<TFacility>({
@@ -27,9 +27,12 @@
     applications: [],
   })
 
-  const showTooltip = ref<boolean>(false)
+  const linkStatus = ref('')
+  const isCreatingLink = ref(false)
+  let linkStatusTimeout: ReturnType<typeof setTimeout> | undefined
 
   const route = useRoute()
+  const router = useRouter()
   onMounted(async () => {
     try {
       facility.value = await fetchFacility(route.params?.id as string)
@@ -38,11 +41,27 @@
     }
   })
 
-  const handleCreateLink = () => {
-    showTooltip.value = true
-    setTimeout(() => {
-      showTooltip.value = false
-    }, 2000)
+  const handleCreateLink = async () => {
+    isCreatingLink.value = true
+    clearTimeout(linkStatusTimeout)
+    linkStatus.value = ''
+
+    try {
+      const invitation = await createInvitationToken(route.params.id as string)
+      const { href } = router.resolve({ name: 'register', query: { invitation } })
+      const invitationLink = new URL(href, window.location.origin)
+
+      await navigator.clipboard.writeText(invitationLink.href)
+      linkStatus.value = 'Ссылка скопирована в буфер обмена'
+    } catch (err) {
+      console.error(err)
+      linkStatus.value = 'Не удалось создать или скопировать ссылку'
+    } finally {
+      isCreatingLink.value = false
+      linkStatusTimeout = setTimeout(() => {
+        linkStatus.value = ''
+      }, 2000)
+    }
   }
 </script>
 
@@ -102,13 +121,14 @@
         <button
           class="size-10 cursor-pointer"
           title="Создать ссылку-приглашение"
+          :disabled="isCreatingLink"
           @click="handleCreateLink"
         >
           <img src="@/assets/svg/facility/create-link.svg" alt="Нажми на меня" />
         </button>
       </div>
       <Transition name="fade">
-        <p v-if="showTooltip" class="whitespace-nowrap">Ссылка скопирована в буфер обмена</p>
+        <p v-if="linkStatus" class="whitespace-nowrap" role="status">{{ linkStatus }}</p>
       </Transition>
     </div>
   </div>
