@@ -28,8 +28,10 @@
     />
     <FacilityNavItem
       :icon-url="requestSvg"
-      router-name=""
+      router-name="facility-repair-requests"
       :current-router-name="currentRouterName"
+      aria-label="Заявки на ремонт"
+      title="Заявки на ремонт"
       class="bg-[#996F51]"
     />
     <FacilityNavItem

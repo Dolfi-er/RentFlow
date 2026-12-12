@@ -10,6 +10,8 @@ const NewFacilityPage = () => import('@/pages/NewFacilityPage.vue')
 const FacilityPage = () => import('@/pages/FacilityPage.vue')
 const FacilityInfo = () => import('@/modules/facility/components/FacilityInfo.vue')
 const FacilityChats = () => import('@/modules/chat/components/FacilityChats.vue')
+const FacilityRepairRequests = () =>
+  import('@/modules/repair-requests/components/FacilityRepairRequests.vue')
 const FacilityDocuments = () => import('@/modules/documents/components/FacilityDocuments.vue')
 const FacilityTransactions = () =>
   import('@/modules/transactions/components/FacilityTransactions.vue')
@@ -55,6 +57,12 @@ const routes: RouteRecordRaw[] = [
         path: 'chats',
         component: FacilityChats,
         name: 'facility-chats',
+      },
+      {
+        path: 'repair-requests',
+        component: FacilityRepairRequests,
+        name: 'facility-repair-requests',
+        props: true,
       },
       {
         path: 'docs',
