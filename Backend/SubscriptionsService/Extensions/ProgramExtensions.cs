@@ -32,6 +32,19 @@ public static class ProgrammExtensions
         services.AddScoped<ITokenAccessor, TokenAccessor>();
         services.AddScoped<ISubscriptionRepository, SubscriptionRepository>();
         services.AddScoped<IMySubscriptionService, MySubscriptionService>();
+        services.AddHttpClient<YooKassaDemoClient>(client =>
+        {
+            client.BaseAddress = new Uri("https://api.yookassa.ru/v3/");
+            if (configuration["DOTNET_ENVIRONMENT"] == "Testing")
+            {
+                if (!Uri.TryCreate(configuration["YooKassa:TestBaseUrl"], UriKind.Absolute, out var testUrl) ||
+                    testUrl.Scheme != Uri.UriSchemeHttp || !testUrl.IsLoopback)
+                    throw new InvalidOperationException("YooKassa:TestBaseUrl must be a loopback HTTP URL.");
+
+                client.BaseAddress = testUrl;
+            }
+            client.Timeout = TimeSpan.FromSeconds(20);
+        });
 
         services.AddEndpointsApiExplorer();
         services.AddSwaggerGen(options =>

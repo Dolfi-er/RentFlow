@@ -17,7 +17,7 @@ namespace SubscriptionsService.Migrations
         {
 #pragma warning disable 612, 618
             modelBuilder
-                .HasAnnotation("ProductVersion", "9.0.1")
+                .HasAnnotation("ProductVersion", "10.0.15")
                 .HasAnnotation("Relational:MaxIdentifierLength", 63);
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
@@ -45,6 +45,23 @@ namespace SubscriptionsService.Migrations
                     b.HasIndex("SubscriptionId");
 
                     b.ToTable("Applications");
+                });
+
+            modelBuilder.Entity("SubscriptionsService.Models.Entities.DemoPaymentEntity", b =>
+                {
+                    b.Property<Guid>("PaymentId")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTime>("CreatedAtUtc")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("PaymentId");
+
+                    b.ToTable("DemoPayments");
                 });
 
             modelBuilder.Entity("SubscriptionsService.Models.Entities.SubscriptionEntity", b =>

@@ -29,6 +29,7 @@ public class UserTestEnvironment : IAsyncLifetime
     protected virtual int GatewayRequestLimit => 1000;
 
     protected virtual Task ConfigureUserAsync(Dictionary<string, string> settings) => Task.CompletedTask;
+    protected virtual Task ConfigureSubscriptionsAsync(Dictionary<string, string> settings) => Task.CompletedTask;
 
     public async Task InitializeAsync()
     {
@@ -109,7 +110,9 @@ public class UserTestEnvironment : IAsyncLifetime
             var subscriptionPort = "1";
             if (StartSubscriptions)
             {
-                var subscriptionAddress = await StartAppAsync("SubscriptionsService", DatabaseSettings("subscriptions_e2e"));
+                var subscriptionSettings = DatabaseSettings("subscriptions_e2e");
+                await ConfigureSubscriptionsAsync(subscriptionSettings);
+                var subscriptionAddress = await StartAppAsync("SubscriptionsService", subscriptionSettings);
                 subscriptionPort = subscriptionAddress.Port.ToString();
             }
 
@@ -185,8 +188,8 @@ public class UserTestEnvironment : IAsyncLifetime
             throw new FileNotFoundException($"Build {name} before running the integration tests.", assembly);
 
         const string readinessMessage = "Now listening on: ";
-        environment["DOTNET_ENVIRONMENT"] = "Production";
-        environment["ASPNETCORE_ENVIRONMENT"] = "Production";
+        environment.TryAdd("DOTNET_ENVIRONMENT", "Production");
+        environment.TryAdd("ASPNETCORE_ENVIRONMENT", environment["DOTNET_ENVIRONMENT"]);
         environment["ASPNETCORE_HTTPS_PORT"] = "";
         environment["Logging__LogLevel__Microsoft.Hosting.Lifetime"] = "Information";
         environment["Logging__Console__FormatterName"] = "simple";

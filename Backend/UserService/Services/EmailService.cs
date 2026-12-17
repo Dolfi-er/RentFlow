@@ -18,7 +18,7 @@ public class EmailService : IEmailService
     public async Task SendEmailAsync(SendEmailDTO sendEmailDTO)
     {
         using MimeMessage emailMessage = new MimeMessage();
-        emailMessage.From.Add(new MailboxAddress("Rentflow", emailAddress));
+        emailMessage.From.Add(new MailboxAddress("Ключник", emailAddress));
         emailMessage.To.Add(new MailboxAddress("", sendEmailDTO.EmailAddress));
         emailMessage.Subject = sendEmailDTO.Title;
         emailMessage.Body = new TextPart(MimeKit.Text.TextFormat.Html)
@@ -45,7 +45,7 @@ public class EmailService : IEmailService
 
     public async Task SendRecoveryCodeAsync(string email, string code)
     {
-        string title = "Восстановление пароля Rentflow";
+        string title = "Восстановление пароля Ключник";
         string context = $@"
             <html>
             <head>
@@ -83,7 +83,7 @@ public class EmailService : IEmailService
                     <p>Вы запросили восстановление пароля. Используйте следующий код для восстановления доступа:</p>
                     <div class='code'>{code}</div>
                     <p>Если вы не инициировали восстановление пароля, проигнорируйте это письмо.</p>
-                    <p>С уважением,<br/>RentFlow</p>
+                    <p>С уважением,<br/>Ключник</p>
                 </div>
             </body>
             </html>";

@@ -8,6 +8,7 @@ public class Context : DbContext
 {
     public DbSet<ApplicationEntity> Applications { get; set; }
     public DbSet<SubscriptionEntity> Subscriptions { get; set; }
+    public DbSet<DemoPaymentEntity> DemoPayments { get; set; }
 
     public Context(DbContextOptions<Context> options) : base(options) {}
 
@@ -15,5 +16,6 @@ public class Context : DbContext
     {
         builder.ApplyConfiguration(new ApplicationConfiguration());
         builder.ApplyConfiguration(new SubscriptionConfiguration());
+        builder.Entity<DemoPaymentEntity>().HasKey(payment => payment.PaymentId);
     }
 }
