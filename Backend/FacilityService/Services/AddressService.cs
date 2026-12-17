@@ -14,16 +14,16 @@ public class AddressService : IAddressService
         _addressRepository = addressRepository;
     }
 
-    public async Task<GetAddressDTO?> GetByIdAsync(Guid addressId)
+    public async Task<GetAddressDTO?> GetByIdAsync(Guid addressId, Guid? userId)
     {
-        AddressEntity? addressEntity = await _addressRepository.GetByIdAsync(addressId);
+        AddressEntity? addressEntity = await _addressRepository.GetByIdAsync(addressId, userId);
         if (addressEntity is null) return null;
         return addressEntity.ToDTO();
     }
 
-    public async Task<List<GetAddressDTO>> GetAllAsync()
+    public async Task<List<GetAddressDTO>> GetAllAsync(Guid? userId)
     {
-        return (await _addressRepository.GetAllAsync()).Select(a => a.ToDTO()).ToList();
+        return (await _addressRepository.GetAllAsync(userId)).Select(a => a.ToDTO()).ToList();
     }
 
     public async Task<Guid> CreateAsync(PostAddressDTO postAddressDTO)
@@ -33,16 +33,12 @@ public class AddressService : IAddressService
         return id;
     }
 
-    public async Task<bool> UpdateAsync(Guid updateAddressId, PutAddressDTO putAddressDTO)
+    public async Task<bool> UpdateAsync(Guid updateAddressId, PutAddressDTO putAddressDTO, Guid? userId)
     {
-        bool isSuccessful = await _addressRepository.UpdateAsync(putAddressDTO.ToEntity(updateAddressId));
+        bool isSuccessful = await _addressRepository.UpdateAsync(putAddressDTO.ToEntity(updateAddressId), userId);
         if (isSuccessful) await _addressRepository.SaveChangesAsync();
         return isSuccessful;
     }
 
-    public async Task RemoveAsync(Guid addressId)
-    {
-        await _addressRepository.RemoveAsync(addressId);
-        await _addressRepository.SaveChangesAsync();
-    }
+    public Task<bool> RemoveAsync(Guid addressId) => _addressRepository.RemoveAsync(addressId);
 }

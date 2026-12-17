@@ -18,19 +18,26 @@ public class FileRepository : IFileRepository
         _contentTypeService = contentTypeService;
     }
 
-    public async Task<ObjectId> UploadAsync(Stream fileStream, string fileName, string? contentType = null)
+    public async Task<ObjectId> UploadAsync(Stream fileStream, string fileName, Guid? ownerId = null)
     {
-        contentType ??= _contentTypeService.GetContentType(fileName);
+        var metadata = new BsonDocument("contentType", _contentTypeService.GetContentType(fileName));
+        if (ownerId is Guid owner)
+            metadata["ownerId"] = owner.ToString();
 
         GridFSUploadOptions options = new GridFSUploadOptions()
         {
-            Metadata = new BsonDocument
-            {
-                { "contentType", contentType }
-            }
+            Metadata = metadata
         };
 
         return await _mongoDb.UploadFromStreamAsync(fileName, fileStream, options);
+    }
+
+    public async Task<bool> IsOwnedByAsync(ObjectId fileId, Guid ownerId)
+    {
+        var filter = Builders<GridFSFileInfo>.Filter;
+        var file = await _mongoDb.Find(filter.Eq(f => f.Id, fileId) &
+                                      filter.Eq("metadata.ownerId", ownerId.ToString())).FirstOrDefaultAsync();
+        return file is not null;
     }
 
     public async Task<FileDownloadResult?> DownloadAsync(string fileId)

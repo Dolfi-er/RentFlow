@@ -19,10 +19,14 @@ public class UserTestEnvironment : IAsyncLifetime
     private Uri _gatewayAddress = null!;
 
     public Guid RoleId { get; } = Guid.NewGuid();
+    internal const string JwtIssuer = "UserServiceServer";
+    internal const string JwtAudience = "UserServiceAudience";
+    internal string JwtSecret { get; } = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
 
     protected virtual bool StartSubscriptions => false;
     protected virtual bool StartFacilities => false;
     protected virtual bool StartChat => false;
+    protected virtual int GatewayRequestLimit => 1000;
 
     protected virtual Task ConfigureUserAsync(Dictionary<string, string> settings) => Task.CompletedTask;
 
@@ -54,7 +58,6 @@ public class UserTestEnvironment : IAsyncLifetime
             _processes.Add(database);
             await database.WaitForReadyAsync();
 
-            var jwtSecret = Guid.NewGuid().ToString("N") + Guid.NewGuid().ToString("N");
             Dictionary<string, string> DatabaseSettings(string databaseName) => new()
             {
                 ["DB_HOST"] = host,
@@ -62,7 +65,9 @@ public class UserTestEnvironment : IAsyncLifetime
                 ["DB_NAME"] = databaseName,
                 ["DB_USER"] = "users_test",
                 ["DB_PASSWORD"] = password,
-                ["JwtSettings__SecretKey"] = jwtSecret
+                ["JwtSettings__SecretKey"] = JwtSecret,
+                ["JwtSettings__Issuer"] = JwtIssuer,
+                ["JwtSettings__Audience"] = JwtAudience
             };
             var userSettings = DatabaseSettings("users_e2e");
             var facilityPort = "1";
@@ -137,7 +142,10 @@ public class UserTestEnvironment : IAsyncLifetime
                 ["FACILITY_PORT"] = facilityPort,
                 ["SUBSCRIPTION_HOST"] = host,
                 ["SUBSCRIPTION_PORT"] = subscriptionPort,
-                ["JwtSettings__SecretKey"] = jwtSecret
+                ["RateLimiter__PermitLimit"] = GatewayRequestLimit.ToString(System.Globalization.CultureInfo.InvariantCulture),
+                ["JwtSettings__SecretKey"] = JwtSecret,
+                ["JwtSettings__Issuer"] = JwtIssuer,
+                ["JwtSettings__Audience"] = JwtAudience
             });
         }
         catch

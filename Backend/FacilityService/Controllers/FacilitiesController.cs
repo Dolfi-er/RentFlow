@@ -27,7 +27,8 @@ public class FacilitiesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetByIdAsync([FromRoute] Guid id)
     {
-        GetFacilityDTO? getFacilityDTO = await _facilityService.GetByIdAsync(id);
+        if (_tokenAccessor.GetUserId() is not Guid userId) return Unauthorized();
+        GetFacilityDTO? getFacilityDTO = await _facilityService.GetByIdAsync(id, userId);
         if (getFacilityDTO is null) return NotFound();
         return Ok(getFacilityDTO);
     }
@@ -35,7 +36,8 @@ public class FacilitiesController : ControllerBase
     [HttpGet("")]
     public async Task<IActionResult> GetAllAsync()
     {
-        return Ok(await _facilityService.GetAllAsync());
+        if (_tokenAccessor.GetUserId() is not Guid userId) return Unauthorized();
+        return Ok(await _facilityService.GetAllAsync(userId));
     }
 
     [HttpGet("owner")]
@@ -69,16 +71,15 @@ public class FacilitiesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> RemoveAsync([FromRoute] Guid id)
     {
-        await _facilityService.RemoveAsync(id);
-        return NoContent();
+        if (_tokenAccessor.GetUserId() is not Guid ownerId) return Unauthorized();
+        return await _facilityService.RemoveAsync(id, ownerId) ? NoContent() : NotFound();
     }
 
     [HttpPost("{facilityId}/appoint-renter/{renterId}")]
     public async Task<IActionResult> AppointRenterAsync([FromRoute] Guid facilityId, [FromRoute] Guid renterId)
     {
-        if (_tokenAccessor.GetUserId() == null) return Unauthorized();
-
-        bool isSuccessful = await _facilityService.AppointRenter(facilityId, renterId);
+        if (_tokenAccessor.GetUserId() is not Guid ownerId) return Unauthorized();
+        bool isSuccessful = await _facilityService.AppointRenter(facilityId, renterId, ownerId);
         if (!isSuccessful) return NotFound();
 
         return NoContent();
@@ -87,9 +88,7 @@ public class FacilitiesController : ControllerBase
     [HttpPost("{facilityId}/remove-renter")]
     public async Task<IActionResult> RemoveRenterAsync([FromRoute] Guid facilityId)
     {
-        if (_tokenAccessor.GetUserId() == null) return Unauthorized();
-
-        await _facilityService.RemoveRenter(facilityId);
-        return NoContent();
+        if (_tokenAccessor.GetUserId() is not Guid ownerId) return Unauthorized();
+        return await _facilityService.RemoveRenter(facilityId, ownerId) ? NoContent() : NotFound();
     }
 }

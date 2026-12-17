@@ -21,21 +21,21 @@ public class MyFacilityService : IMyFacilityService
         _baseFileURL = configuration["FileEndpointBase"]!;
     }
 
-    public async Task<GetFacilityDTO?> GetByIdAsync(Guid facilityId)
+    public async Task<GetFacilityDTO?> GetByIdAsync(Guid facilityId, Guid userId)
     {
         FacilityEntity? facilityEntity = await _facilityRepository.GetByIdAsync(facilityId);
-        if (facilityEntity is null) return null;
+        if (facilityEntity is null || (facilityEntity.OwnerId != userId && facilityEntity.RenterId != userId)) return null;
         return facilityEntity.ToDTO(_baseFileURL);
     }
 
-    public async Task<List<GetFacilityDTO>> GetAllAsync()
+    public async Task<List<GetFacilityDTO>> GetAllAsync(Guid userId)
     {
-        return (await _facilityRepository.GetAllAsync()).Select(f => f.ToDTO(_baseFileURL)).ToList();
+        return (await _facilityRepository.GetAllAsync(userId, ownerOnly: false)).Select(f => f.ToDTO(_baseFileURL)).ToList();
     }
 
     public async Task<List<GetFacilityDTO>> GetByOwnerAsync(Guid ownerId)
     {
-        return (await _facilityRepository.GetAllAsync(ownerId)).Select(f => f.ToDTO(_baseFileURL)).ToList();
+        return (await _facilityRepository.GetAllAsync(ownerId, ownerOnly: true)).Select(f => f.ToDTO(_baseFileURL)).ToList();
     }
 
     public async Task<Guid> CreateAsync(PostFacilityDTO postFacilityDTO, Guid ownerId)
@@ -57,11 +57,11 @@ public class MyFacilityService : IMyFacilityService
     public async Task<bool> UpdateAsync(Guid updateFacilityId, Guid ownerId, PutFacilityDTO putFacilityDTO)
     {
         FacilityEntity? facilityEntity = await _facilityRepository.GetByIdAsync(updateFacilityId);
-        if (facilityEntity is null) return false;
+        if (facilityEntity is null || facilityEntity.OwnerId != ownerId) return false;
 
         foreach (ApplicationEntity applicationEntity in facilityEntity.Applications)
         {
-            await _fileService.Remove(applicationEntity.DocumentId.ToString());
+            await _fileService.RemoveAttached(applicationEntity.DocumentId, facilityEntity.Id, ownerId);
         }
 
         await _facilityRepository.RemoveApplications(facilityEntity);
@@ -96,37 +96,39 @@ public class MyFacilityService : IMyFacilityService
         return applicationEntities;
     }
 
-    public async Task RemoveAsync(Guid facilityId)
+    public async Task<bool> RemoveAsync(Guid facilityId, Guid ownerId)
     {
         FacilityEntity? facilityEntity = await _facilityRepository.GetByIdAsync(facilityId);
-        if (facilityEntity is null) return;
+        if (facilityEntity is null || facilityEntity.OwnerId != ownerId) return false;
 
         foreach (ApplicationEntity applicationEntity in facilityEntity.Applications)
         {
-            await _fileService.Remove(applicationEntity.DocumentId.ToString());
+            await _fileService.RemoveAttached(applicationEntity.DocumentId, facilityEntity.Id, ownerId);
         }
 
         await _facilityRepository.RemoveApplications(facilityEntity);
         await _facilityRepository.RemoveAsync(facilityId);
         await _facilityRepository.SaveChangesAsync();
+        return true;
     }
 
-    public async Task<bool> AppointRenter(Guid facilityId, Guid renterId)
+    public async Task<bool> AppointRenter(Guid facilityId, Guid renterId, Guid ownerId)
     {
         FacilityEntity? facilityEntity = await _facilityRepository.GetByIdAsync(facilityId);
-        if (facilityEntity is null) return false;
+        if (facilityEntity is null || facilityEntity.OwnerId != ownerId) return false;
 
         facilityEntity.RenterId = renterId;
         await _facilityRepository.SaveChangesAsync();
         return true;
     }
 
-    public async Task RemoveRenter(Guid facilityId)
+    public async Task<bool> RemoveRenter(Guid facilityId, Guid ownerId)
     {
         FacilityEntity? facilityEntity = await _facilityRepository.GetByIdAsync(facilityId);
-        if (facilityEntity is null) return;
+        if (facilityEntity is null || facilityEntity.OwnerId != ownerId) return false;
 
         facilityEntity.RenterId = null;
         await _facilityRepository.SaveChangesAsync();
+        return true;
     }
 }

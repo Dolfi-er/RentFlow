@@ -24,17 +24,13 @@ public class FacilityRepository : IFacilityRepository
     public Task<bool> IsOwnerAsync(Guid facilityId, Guid userId, CancellationToken cancellationToken) =>
         _context.Facilities.AnyAsync(facility => facility.Id == facilityId && facility.OwnerId == userId, cancellationToken);
 
-    public async Task<List<FacilityEntity>> GetAllAsync(Guid? ownerId = null)
+    public Task<List<FacilityEntity>> GetAllAsync(Guid userId, bool ownerOnly)
     {
         IQueryable<FacilityEntity> query = _context.Facilities.Include(f => f.Type)
                                                               .Include(f => f.Applications)
                                                               .Include(f => f.Address)
-                                                              .AsNoTracking()
-                                                              .AsQueryable();
-
-        if (ownerId is not null) query = query.Where(f => f.OwnerId == ownerId);
-
-        return await query.ToListAsync();
+                                                              .AsNoTracking();
+        return query.Where(f => f.OwnerId == userId || (!ownerOnly && f.RenterId == userId)).ToListAsync();
     }
 
     public async Task<Guid> CreateAsync(FacilityEntity facilityEntity)
@@ -61,6 +57,8 @@ public class FacilityRepository : IFacilityRepository
         if (facilityEntity is null) return;
 
         _context.Facilities.Remove(facilityEntity);
+        if (facilityEntity.Address is not null)
+            _context.Addresses.Remove(facilityEntity.Address);
     }
 
     public async Task RemoveApplications(FacilityEntity facilityEntity)

@@ -4,29 +4,24 @@ using FacilityService.Repositories;
 
 namespace FacilityService.Services;
 
-public class ApplicationService : IApplicationService
+public class ApplicationService(
+    IApplicationRepository applications,
+    IFacilityRepository facilities,
+    IFileService files,
+    IConfiguration configuration) : IApplicationService
 {
-    private readonly IApplicationRepository _applicationRepository;
-    private readonly string _baseFileURL;
+    private readonly string _baseFileURL = configuration["FileEndpointBase"]!;
 
-    public ApplicationService(IApplicationRepository applicationRepository, IConfiguration configuration)
+    public async Task<List<GetApplicationDTO>> GetAllAsync(Guid userId) =>
+        (await applications.GetAllAsync(userId)).Select(a => a.ToDTO(_baseFileURL)).ToList();
+
+    public async Task<Guid?> CreateAsync(PostApplicationDTO dto, Guid ownerId, CancellationToken cancellationToken)
     {
-        _applicationRepository = applicationRepository;
-        _baseFileURL = configuration["FileEndpointBase"]!;
+        if (!await facilities.IsOwnerAsync(dto.FacilityId, ownerId, cancellationToken) ||
+            !await files.CanAttach(dto.DocumentId, ownerId)) return null;
+
+        return await applications.CreateAsync(dto.ToEntity());
     }
 
-    public async Task<List<GetApplicationDTO>> GetAllAsync()
-    {
-        return (await _applicationRepository.GetAllAsync()).Select(a => a.ToDTO(_baseFileURL)).ToList();
-    }
-
-    public async Task<Guid> CreateAsync(PostApplicationDTO postApplicationDTO)
-    {
-        return await _applicationRepository.CreateAsync(postApplicationDTO.ToEntity());
-    }
-
-    public async Task RemoveAsync(Guid id)
-    {
-        await _applicationRepository.RemoveAsync(id);
-    }
+    public Task<bool> RemoveAsync(Guid id, Guid ownerId) => applications.RemoveAsync(id, ownerId);
 }

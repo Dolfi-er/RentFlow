@@ -1,5 +1,4 @@
 using FacilityService.DTOs.ApplicationDTOs;
-using FacilityService.DTOs.TypeDTOs;
 using FacilityService.Services;
 using Microsoft.AspNetCore.Mvc;
 
@@ -7,31 +6,27 @@ namespace FacilityService.Controllers;
 
 [ApiController]
 [Route("applications")]
-public class ApplicationsController : ControllerBase
+public class ApplicationsController(IApplicationService applications, ITokenAccessor tokens) : ControllerBase
 {
-    private readonly IApplicationService _applicationService;
-
-    public ApplicationsController(IApplicationService applicationService)
-    {
-        _applicationService = applicationService;
-    }
-
     [HttpGet("")]
     public async Task<IActionResult> GetAllAsync()
     {
-        return Ok(await _applicationService.GetAllAsync());
+        if (tokens.GetUserId() is not Guid userId) return Unauthorized();
+        return Ok(await applications.GetAllAsync(userId));
     }
 
     [HttpPost("")]
-    public async Task<IActionResult> CreateAsync([FromBody] PostApplicationDTO postApplicationDTO)
+    public async Task<IActionResult> CreateAsync([FromBody] PostApplicationDTO dto, CancellationToken cancellationToken)
     {
-        return Ok(await _applicationService.CreateAsync(postApplicationDTO));
+        if (tokens.GetUserId() is not Guid ownerId) return Unauthorized();
+        var id = await applications.CreateAsync(dto, ownerId, cancellationToken);
+        return id is Guid applicationId ? Ok(applicationId) : NotFound();
     }
 
     [HttpDelete("{id}")]
     public async Task<IActionResult> RemoveAsync([FromRoute] Guid id)
     {
-        await _applicationService.RemoveAsync(id);
-        return NoContent();
+        if (tokens.GetUserId() is not Guid ownerId) return Unauthorized();
+        return await applications.RemoveAsync(id, ownerId) ? NoContent() : NotFound();
     }
 }

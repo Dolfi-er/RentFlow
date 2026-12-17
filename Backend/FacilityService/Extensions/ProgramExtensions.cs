@@ -1,8 +1,11 @@
+using System.Text;
 using System.Text.Json;
 using FacilityService.Models;
 using FacilityService.Repositories;
 using FacilityService.Services;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
+using Microsoft.IdentityModel.Tokens;
 using Microsoft.OpenApi;
 using MongoDB.Driver;
 
@@ -38,6 +41,24 @@ public static class ProgrammExtensions
 
         services.AddGrpc();
 
+        services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+        {
+            options.TokenValidationParameters = new TokenValidationParameters
+            {
+                ValidateIssuer = true,
+                ValidIssuer = configuration["JwtSettings:Issuer"],
+                ValidateAudience = true,
+                ValidAudience = configuration["JwtSettings:Audience"],
+                ValidateLifetime = true,
+                ClockSkew = TimeSpan.Zero,
+                ValidateIssuerSigningKey = true,
+                ValidAlgorithms = [SecurityAlgorithms.HmacSha256],
+                IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(
+                    configuration["JwtSettings:SecretKey"] ?? throw new InvalidOperationException("JwtSettings:SecretKey is required.")))
+            };
+        });
+        services.AddAuthorization();
+
         services.AddHttpContextAccessor();
         services.AddScoped<ITokenAccessor, TokenAccessor>();
 
@@ -67,18 +88,16 @@ public static class ProgrammExtensions
                 Version = "v1"
             });
 
-            options.AddSecurityDefinition("UserHeader", new OpenApiSecurityScheme
+            options.AddSecurityDefinition("Bearer", new OpenApiSecurityScheme
             {
-                Description = "Введите X-User-Id (GUID пользователя)",
-                Name = "X-User-Id",
-                In = ParameterLocation.Header,
-                Type = SecuritySchemeType.ApiKey,
-                Scheme = "UserHeader"
+                Type = SecuritySchemeType.Http,
+                Scheme = "bearer",
+                BearerFormat = "JWT"
             });
 
             options.AddSecurityRequirement(document => new OpenApiSecurityRequirement
             {
-                [new OpenApiSecuritySchemeReference("UserHeader", document)] = []
+                [new OpenApiSecuritySchemeReference("Bearer", document)] = []
             });
         });
         return services;

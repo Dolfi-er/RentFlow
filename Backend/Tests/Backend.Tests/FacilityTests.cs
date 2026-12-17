@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using FacilityService.DTOs.AddressDTOs;
+using FacilityService.DTOs.ApplicationDTOs;
 using FacilityService.DTOs.CategoryDTOs;
 using FacilityService.DTOs.FacilityDTOs;
 using FacilityService.DTOs.StatusDTOs;
@@ -68,6 +69,9 @@ public sealed class FacilityTests(FacilityTestEnvironment environment) : IClassF
     public async Task FileLifecycle()
     {
         using var client = environment.CreateClient(out _);
+        using var outsider = environment.CreateClient(out _);
+        await AuthorizeAsync(client);
+        await AuthorizeAsync(outsider);
         var bytes = "Facility test file"u8.ToArray();
         using var form = new MultipartFormDataContent();
         form.Add(new ByteArrayContent(bytes), "file", "test.txt");
@@ -75,6 +79,10 @@ public sealed class FacilityTests(FacilityTestEnvironment environment) : IClassF
         AssertStatus(HttpStatusCode.OK, upload);
         var id = await upload.Content.ReadAsStringAsync();
         Assert.True(ObjectId.TryParse(id, out _), $"Expected a GridFS ObjectId, received {id}");
+
+        await AssertMissingAsync(outsider, $"{Files}/download/{id}");
+        using var outsiderDelete = await outsider.DeleteAsync($"{Files}/remove/{id}");
+        AssertStatus(HttpStatusCode.NotFound, outsiderDelete);
 
         using var download = await client.GetAsync($"{Files}/download/{id}");
         AssertStatus(HttpStatusCode.OK, download);
@@ -185,6 +193,116 @@ public sealed class FacilityTests(FacilityTestEnvironment environment) : IClassF
         using var form = FacilityForm(typeId, "Без JWT", "Описание", 12000, null, includeAddress: true);
         using var response = await client.PostAsync(Facilities, form);
         AssertStatus(HttpStatusCode.Unauthorized, response);
+    }
+
+    [Fact(DisplayName = "FAC-12: Посторонний пользователь не может изменить карточку объекта")]
+    public async Task OutsiderCannotUpdateFacility()
+    {
+        using var owner = environment.CreateClient(out _);
+        using var outsider = environment.CreateClient(out _);
+        await AuthorizeAsync(owner);
+        await AuthorizeAsync(outsider);
+        var (id, typeId, _) = await CreateFacilityAsync(owner, "Объект владельца", "owner attachment");
+        var path = $"{Facilities}/{id}";
+
+        using var form = FacilityForm(typeId, "Чужая правка", "Описание", 15000, null);
+        using var response = await outsider.PutAsync(path, form);
+        AssertStatus(HttpStatusCode.NotFound, response);
+        var facility = await GetAsync<GetFacilityDTO>(owner, path);
+        Assert.Equal("Объект владельца", facility.Name);
+        var attachment = Assert.Single(facility.Applications);
+        Assert.Equal("owner attachment", await GetFileAsync(owner, attachment.DocumentId));
+    }
+
+    [Fact(DisplayName = "FAC-13: Чтение и удаление чужого объекта отклоняются")]
+    public async Task OutsiderCannotReadOrDeleteFacility()
+    {
+        using var owner = environment.CreateClient(out _);
+        using var outsider = environment.CreateClient(out _);
+        await AuthorizeAsync(owner);
+        await AuthorizeAsync(outsider);
+        var (id, _, _) = await CreateFacilityAsync(owner, "Закрытая карточка", "document");
+        var path = $"{Facilities}/{id}";
+
+        await AssertMissingAsync(outsider, path);
+        Assert.DoesNotContain(await GetAsync<GetFacilityDTO[]>(outsider, Facilities), item => item.Id == id);
+        using var delete = await outsider.DeleteAsync(path);
+        AssertStatus(HttpStatusCode.NotFound, delete);
+
+        await AssertMissingAsync(outsider, $"{Addresses}/{id}");
+        Assert.DoesNotContain(await GetAsync<GetAddressDTO[]>(outsider, Addresses), item => item.Id == id);
+        using var deleteAddress = await outsider.DeleteAsync($"{Addresses}/{id}");
+        AssertStatus(HttpStatusCode.NotFound, deleteAddress);
+
+        var saved = await GetAsync<GetFacilityDTO>(owner, path);
+        Assert.Equal("Закрытая карточка", saved.Name);
+        Assert.Equal("document", await GetFileAsync(owner, Assert.Single(saved.Applications).DocumentId));
+    }
+
+    [Fact(DisplayName = "FAC-14: Скачивание и удаление чужого документа отклоняются")]
+    public async Task OutsiderCannotReadOrDeleteFacilityDocument()
+    {
+        using var owner = environment.CreateClient(out _);
+        using var outsider = environment.CreateClient(out _);
+        await AuthorizeAsync(owner);
+        await AuthorizeAsync(outsider);
+        var (id, _, _) = await CreateFacilityAsync(owner, "Документы владельца", "private document");
+        var (otherId, _, _) = await CreateFacilityAsync(outsider, "Объект второго пользователя");
+        var path = $"{Facilities}/{id}";
+        var document = Assert.Single((await GetAsync<GetFacilityDTO>(owner, path)).Applications);
+
+        await AssertMissingAsync(outsider, $"{Files}/download/{document.DocumentId}");
+        using var delete = await outsider.DeleteAsync($"{Files}/remove/{document.DocumentId}");
+        AssertStatus(HttpStatusCode.NotFound, delete);
+        using var unlink = await outsider.DeleteAsync($"facilities/applications/{document.Id}");
+        AssertStatus(HttpStatusCode.NotFound, unlink);
+        Assert.DoesNotContain(await GetAsync<GetApplicationDTO[]>(outsider, "facilities/applications"),
+            item => item.DocumentId == document.DocumentId);
+        using var attach = await outsider.PostAsJsonAsync("facilities/applications", new PostApplicationDTO
+        {
+            DocumentId = document.DocumentId, FacilityId = otherId, ContentType = "text/plain"
+        }, JsonOptions);
+        AssertStatus(HttpStatusCode.NotFound, attach);
+        Assert.Equal("private document", await GetFileAsync(owner, document.DocumentId));
+
+        using var ownerDelete = await owner.DeleteAsync($"{Files}/remove/{document.DocumentId}");
+        AssertStatus(HttpStatusCode.OK, ownerDelete);
+        Assert.Empty((await GetAsync<GetFacilityDTO>(owner, path)).Applications);
+        await AssertMissingAsync(owner, $"{Files}/download/{document.DocumentId}");
+    }
+
+    [Fact(DisplayName = "FAC-15: Назначать и снимать арендатора может только владелец")]
+    public async Task OutsiderCannotManageRenter()
+    {
+        using var owner = environment.CreateClient(out _);
+        using var renter = environment.CreateClient(out _);
+        using var outsider = environment.CreateClient(out _);
+        await AuthorizeAsync(owner);
+        var renterId = await AuthorizeAsync(renter);
+        var outsiderId = await AuthorizeAsync(outsider);
+        var (id, _, _) = await CreateFacilityAsync(owner, "Аренда", "renter document");
+        var path = $"{Facilities}/{id}";
+        await AssertMissingAsync(renter, path);
+
+        using var unauthorizedAppoint = await outsider.PostAsync($"{path}/appoint-renter/{outsiderId}", null);
+        AssertStatus(HttpStatusCode.NotFound, unauthorizedAppoint);
+        Assert.Equal("Не сдаётся", (await GetAsync<GetFacilityDTO>(owner, path)).RentStatus);
+        using var appoint = await owner.PostAsync($"{path}/appoint-renter/{renterId}", null);
+        AssertStatus(HttpStatusCode.NoContent, appoint);
+
+        var rented = await GetAsync<GetFacilityDTO>(renter, path);
+        var document = Assert.Single(rented.Applications);
+        Assert.Equal("renter document", await GetFileAsync(renter, document.DocumentId));
+        using var renterDelete = await renter.DeleteAsync($"{Files}/remove/{document.DocumentId}");
+        AssertStatus(HttpStatusCode.NotFound, renterDelete);
+        using var unauthorizedRemove = await outsider.PostAsync($"{path}/remove-renter", null);
+        AssertStatus(HttpStatusCode.NotFound, unauthorizedRemove);
+        Assert.Equal("Сдаётся", (await GetAsync<GetFacilityDTO>(renter, path)).RentStatus);
+
+        using var remove = await owner.PostAsync($"{path}/remove-renter", null);
+        AssertStatus(HttpStatusCode.NoContent, remove);
+        await AssertMissingAsync(renter, path);
+        await AssertMissingAsync(renter, $"{Files}/download/{document.DocumentId}");
     }
 
     private async Task CheckLookupAsync<T>(string path, Func<string, object> request,

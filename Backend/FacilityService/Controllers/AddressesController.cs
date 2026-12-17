@@ -20,7 +20,7 @@ public class AddressesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<IActionResult> GetByIdAsync([FromRoute] Guid id)
     {
-        GetAddressDTO? getAddressDTO = await _addressService.GetByIdAsync(id);
+        GetAddressDTO? getAddressDTO = await _addressService.GetByIdAsync(id, _tokenAccessor.GetUserId());
         if (getAddressDTO is null) return NotFound();
         return Ok(getAddressDTO);
     }
@@ -28,7 +28,7 @@ public class AddressesController : ControllerBase
     [HttpGet("")]
     public async Task<IActionResult> GetAllAsync()
     {
-        return Ok(await _addressService.GetAllAsync());
+        return Ok(await _addressService.GetAllAsync(_tokenAccessor.GetUserId()));
     }
 
     [HttpPost("")]
@@ -40,7 +40,7 @@ public class AddressesController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateAsync([FromRoute] Guid id, [FromBody] PutAddressDTO putAddressDTO)
     {
-        bool isSuccessful = await _addressService.UpdateAsync(id, putAddressDTO);
+        bool isSuccessful = await _addressService.UpdateAsync(id, putAddressDTO, _tokenAccessor.GetUserId());
         if (isSuccessful) return NoContent();
         return NotFound();
     }
@@ -48,7 +48,6 @@ public class AddressesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> RemoveAsync([FromRoute] Guid id)
     {
-        await _addressService.RemoveAsync(id);
-        return NoContent();
+        return await _addressService.RemoveAsync(id) ? NoContent() : NotFound();
     }
 }

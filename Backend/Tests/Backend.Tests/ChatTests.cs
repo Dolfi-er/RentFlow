@@ -4,6 +4,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using ChatApi::Backend.DTOs;
+using Microsoft.AspNetCore.SignalR.Client;
 
 namespace Backend.Tests;
 
@@ -106,6 +107,32 @@ public sealed class ChatTests(ChatTestEnvironment environment) : IClassFixture<C
         AssertStatus(HttpStatusCode.OK, response);
         Assert.Equal(bytes, await response.Content.ReadAsByteArrayAsync());
         Assert.Equal("message.txt", response.Content.Headers.ContentDisposition?.FileNameStar);
+    }
+
+    [Fact(DisplayName = "CHAT-05: Участник получает сообщение через SignalR")]
+    public async Task RecipientReceivesMessageThroughGateway()
+    {
+        using var sender = environment.CreateClient(out _);
+        using var recipient = environment.CreateClient(out _);
+        var chat = await CreateChatAsync(sender, await AuthorizeAsync(sender),
+            await AuthorizeAsync(recipient), Guid.NewGuid(), "Уведомления");
+        var token = recipient.DefaultRequestHeaders.Authorization!.Parameter;
+        await using var connection = new HubConnectionBuilder()
+            .WithUrl(new Uri(recipient.BaseAddress!, "chats/chatHub"), options =>
+            {
+                options.AccessTokenProvider = () => Task.FromResult(token);
+            })
+            .Build();
+        var received = new TaskCompletionSource<GetMessage>(TaskCreationOptions.RunContinuationsAsynchronously);
+        using var subscription = connection.On<GetMessage>("ReceiveMessage", message => received.TrySetResult(message));
+        using var timeout = new CancellationTokenSource(TimeSpan.FromSeconds(15));
+        await connection.StartAsync(timeout.Token);
+        await connection.InvokeAsync("JoinChat", chat, timeout.Token);
+
+        const string text = "Новое сообщение";
+        var id = await SendMessageAsync(sender, chat, text);
+        var message = await received.Task.WaitAsync(timeout.Token);
+        Assert.Equal((id, chat, text), (message.Id, message.ChatId, message.Text));
     }
 
     private async Task<Guid> AuthorizeAsync(HttpClient client)

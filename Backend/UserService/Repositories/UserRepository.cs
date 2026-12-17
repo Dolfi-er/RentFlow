@@ -55,9 +55,9 @@ public class UserRepository : IUSerRepository
         return _context.SaveChangesAsync();
     }
 
-    public Task<List<User>> GetAllUsers()
+    public Task<bool> ExistsByLoginOrEmailAsync(string login, string email)
     {
-        return GetInstances().AsNoTracking().ToListAsync();
+        return _context.Users.AnyAsync(u => u.Login == login || u.Email == email);
     }
 
     public Task<User?> GetUserByEmail(string email)

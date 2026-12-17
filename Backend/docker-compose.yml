@@ -24,6 +24,7 @@ services:
       dockerfile: Dockerfile
     container_name: facility_service
     env_file:
+      - ./Gateway/.env
       - ./FacilityService/.env
     environment:
       - DB_HOST=postgres

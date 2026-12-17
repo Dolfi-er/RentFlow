@@ -79,8 +79,7 @@ public class AuthorizationService : IAuthorizationService
 
     public async Task<Result<Guid?>> RegistrUser(RegistrDTO registrDTO)
     {
-        List<User> users = await  _userRepository.GetAllUsers();
-        if (!users.Any(u => u.Login == registrDTO.Login || u.Email == registrDTO.Email))
+        if (!await _userRepository.ExistsByLoginOrEmailAsync(registrDTO.Login, registrDTO.Email))
         {
             var result = await _validator.ValidateAsync(registrDTO);
             if (!result.IsValid)

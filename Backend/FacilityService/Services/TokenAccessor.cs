@@ -1,3 +1,5 @@
+using System.Security.Claims;
+
 namespace FacilityService.Services;
 
 public class TokenAccessor : ITokenAccessor
@@ -10,10 +12,10 @@ public class TokenAccessor : ITokenAccessor
 
     public Guid? GetUserId()
     {
-        var header = _httpContextAccessor.HttpContext?
-                .Request.Headers["X-User-Id"]
-                .FirstOrDefault();
-
-        return Guid.TryParse(header, out Guid id) ? id : null; 
+        var user = _httpContextAccessor.HttpContext?.User;
+        return user?.Identity?.IsAuthenticated == true &&
+               Guid.TryParse(user.FindFirstValue(ClaimTypes.NameIdentifier), out var id)
+            ? id
+            : null;
     }
 }

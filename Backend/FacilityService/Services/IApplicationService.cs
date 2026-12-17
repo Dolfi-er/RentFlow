@@ -4,7 +4,7 @@ namespace FacilityService.Services;
 
 public interface IApplicationService
 {
-    Task<Guid> CreateAsync(PostApplicationDTO postApplicationDTO);
-    Task<List<GetApplicationDTO>> GetAllAsync();
-    Task RemoveAsync(Guid id);
+    Task<Guid?> CreateAsync(PostApplicationDTO postApplicationDTO, Guid ownerId, CancellationToken cancellationToken);
+    Task<List<GetApplicationDTO>> GetAllAsync(Guid userId);
+    Task<bool> RemoveAsync(Guid id, Guid ownerId);
 }

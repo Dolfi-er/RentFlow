@@ -10,19 +10,22 @@ namespace FacilityService.Controllers;
 public class FileController : ControllerBase
 {
     private readonly IFileService _fileService;
+    private readonly ITokenAccessor _tokenAccessor;
 
-    public FileController(IFileService fileService)
+    public FileController(IFileService fileService, ITokenAccessor tokenAccessor)
     {
         _fileService = fileService;
+        _tokenAccessor = tokenAccessor;
     }
 
     [HttpPost("upload")]
     public async Task<IActionResult> Upload(IFormFile file)
     {
+        if (_tokenAccessor.GetUserId() is not Guid ownerId) return Unauthorized();
         if (file == null || file.Length == 0) return BadRequest("File is empty");
 
         using Stream stream = file.OpenReadStream();
-        ObjectId objectId = await _fileService.Upload(stream, file.FileName);
+        ObjectId objectId = await _fileService.Upload(stream, file.FileName, ownerId);
 
         return Ok(objectId.ToString());
     }
@@ -30,7 +33,9 @@ public class FileController : ControllerBase
     [HttpGet("download/{id}")]
     public async Task<IActionResult> Download([FromRoute] string id)
     {
-        FileDownloadResult? result = await _fileService.Download(id);
+        if (_tokenAccessor.GetUserId() is not Guid userId) return Unauthorized();
+        if (!ObjectId.TryParse(id, out var documentId)) return NotFound();
+        FileDownloadResult? result = await _fileService.Download(documentId, userId);
         if (result == null) return NotFound();
         return File(result.Stream, result.ContentType, result.FileName);
     }
@@ -38,7 +43,9 @@ public class FileController : ControllerBase
     [HttpDelete("remove/{id}")]
     public async Task<IActionResult> Remove([FromRoute] string id)
     {
-        bool successfully = await _fileService.Remove(id);
+        if (_tokenAccessor.GetUserId() is not Guid ownerId) return Unauthorized();
+        if (!ObjectId.TryParse(id, out var documentId)) return NotFound();
+        bool successfully = await _fileService.Remove(documentId, ownerId);
         if (!successfully) return NotFound();
         return Ok();
     }

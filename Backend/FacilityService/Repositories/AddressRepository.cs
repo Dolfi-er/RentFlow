@@ -4,51 +4,35 @@ using Microsoft.EntityFrameworkCore;
 
 namespace FacilityService.Repositories;
 
-public class AddressRepository : IAddressRepository
+public class AddressRepository(Context context) : IAddressRepository
 {
-    private readonly Context _context;
+    private IQueryable<AddressEntity> VisibleTo(Guid? userId, bool ownerOnly) =>
+        context.Addresses.Where(a => a.Facility == null || (userId.HasValue &&
+            (a.Facility.OwnerId == userId || (!ownerOnly && a.Facility.RenterId == userId))));
 
-    public AddressRepository(Context context)
+    public Task<AddressEntity?> GetByIdAsync(Guid addressId, Guid? userId) =>
+        VisibleTo(userId, ownerOnly: false).AsNoTracking().FirstOrDefaultAsync(a => a.Id == addressId);
+
+    public Task<List<AddressEntity>> GetAllAsync(Guid? userId) =>
+        VisibleTo(userId, ownerOnly: false).AsNoTracking().ToListAsync();
+
+    public async Task<Guid> CreateAsync(AddressEntity address)
     {
-        _context = context;
+        await context.Addresses.AddAsync(address);
+        return address.Id;
     }
 
-    public async Task<AddressEntity?> GetByIdAsync(Guid addressId)
+    public async Task<bool> UpdateAsync(AddressEntity address, Guid? userId)
     {
-        return await _context.Addresses.AsNoTracking().FirstOrDefaultAsync(a => a.Id == addressId);
-    }
-
-    public async Task<List<AddressEntity>> GetAllAsync()
-    {
-        return await _context.Addresses.AsNoTracking().ToListAsync();
-    }
-
-    public async Task<Guid> CreateAsync(AddressEntity addressEntity)
-    {
-        await _context.Addresses.AddAsync(addressEntity);
-        return addressEntity.Id;
-    }
-
-    public async Task<bool> UpdateAsync(AddressEntity addressEntity)
-    {
-        AddressEntity? addressEntityFound = await _context.Addresses.FirstOrDefaultAsync(a => a.Id == addressEntity.Id);
-        if (addressEntityFound == null) return false;
-
-        _context.Addresses.Entry(addressEntityFound).CurrentValues.SetValues(addressEntity);
+        var existing = await VisibleTo(userId, ownerOnly: true).FirstOrDefaultAsync(a => a.Id == address.Id);
+        if (existing == null) return false;
+        context.Entry(existing).CurrentValues.SetValues(address);
         return true;
     }
 
-    public async Task RemoveAsync(Guid addressId)
-    {
-        AddressEntity? addressEntity = await _context.Addresses.FirstOrDefaultAsync(a => a.Id == addressId);
+    // Linked addresses are removed with their facility so document cleanup is not bypassed.
+    public async Task<bool> RemoveAsync(Guid addressId) =>
+        await context.Addresses.Where(a => a.Id == addressId && a.Facility == null).ExecuteDeleteAsync() > 0;
 
-        if (addressEntity is null) return;
-
-        _context.Addresses.Remove(addressEntity);
-    }
-
-    public async Task<bool> SaveChangesAsync()
-    {
-        return await _context.SaveChangesAsync() > 0;
-    }
+    public async Task<bool> SaveChangesAsync() => await context.SaveChangesAsync() > 0;
 }
